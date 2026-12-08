@@ -11,7 +11,9 @@
 <meta property="og:title" content="This page is trying to keep you here.">
 <meta property="og:description" content="Four retention mechanics, running live. Find them, then see what they did to your attention.">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#1A1433">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FBF9FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#110D22" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231A1433'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23DB2777'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +26,8 @@
 :root{
   --paper:#FBF9FF; --panel:#FFFFFF; --ink:#1A1433; --muted:#635C7A; --line:#E6E0F2;
   --violet:#7C3AED; --pink:#DB2777;
+  --dark:#1A1433; --soft:#F1ECFA; --accent:#7C3AED; --reveal:rgba(26,20,51,.94);
+  --card:linear-gradient(100deg,#F3EBFF,#FFE7F3); --imgbg:linear-gradient(160deg,#F6F0FF,#FFE9F4);
   --grad:linear-gradient(100deg,#7C3AED,#DB2777);
   --grad-lt:linear-gradient(100deg,#C4A5FF,#FF8FC4);
   --display:"Bricolage Grotesque",system-ui,sans-serif;
@@ -68,14 +72,14 @@ p{margin:0;max-width:32rem}
 .widget .btn{margin-top:1.1rem}
 
 /* unlocked mechanic: badge, name, one punchline */
-.exp{display:flex;gap:.9rem;align-items:center;margin-top:.9rem;padding:.95rem 1.1rem;border-radius:1.25rem;background:var(--ink);color:#fff}
+.exp{display:flex;gap:.9rem;align-items:center;margin-top:.9rem;padding:.95rem 1.1rem;border-radius:1.25rem;background:var(--dark);color:#fff}
 .exp .n{flex:none;width:3rem;height:3rem;border-radius:50%;background:var(--grad);display:grid;place-items:center;font:800 1rem/1 var(--display)}
 .exp strong{display:block;font:800 1.2rem/1.15 var(--display);background:var(--grad-lt);-webkit-background-clip:text;background-clip:text;color:transparent}
 .exp span{display:block;margin-top:.15rem;color:#E4DEF5;font-size:1.02rem;line-height:1.3}
 .exp.show{animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{transform:scale(.8) translateY(12px);opacity:0}to{transform:none;opacity:1}}
 
-.bar{height:1.1rem;border-radius:999px;background:#F1ECFA;overflow:hidden;margin-top:.9rem}
+.bar{height:1.1rem;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:.9rem}
 .bar span{display:block;height:100%;width:20%;background:var(--grad);border-radius:999px;transition:width .7s cubic-bezier(.2,1.2,.3,1)}
 .big{font:800 3.5rem/1 var(--display);letter-spacing:-.04em}
 
@@ -85,11 +89,11 @@ p{margin:0;max-width:32rem}
 @keyframes bob{50%{translate:0 -7px}}
 .box.shake{animation:shake .5s}
 @keyframes shake{0%,100%{rotate:0deg;scale:1}15%{rotate:-10deg}30%{rotate:10deg;scale:1.06}45%{rotate:-8deg}60%{rotate:8deg;scale:1.12}80%{rotate:-4deg}}
-.box.open{animation:boom .55s cubic-bezier(.2,1.6,.4,1),ring .7s ease-out;background:#F1ECFA;color:var(--violet);cursor:default;box-shadow:none}
+.box.open{animation:boom .55s cubic-bezier(.2,1.6,.4,1),ring .7s ease-out;background:var(--soft);color:var(--accent);cursor:default;box-shadow:none}
 @keyframes boom{0%{scale:1.12}35%{scale:1.4}100%{scale:1}}
 @keyframes ring{from{box-shadow:0 0 0 0 rgba(219,39,119,.75),0 0 0 0 rgba(124,58,237,.6)}to{box-shadow:0 0 0 26px rgba(219,39,119,0),0 0 0 52px rgba(124,58,237,0)}}
 .note{margin-top:.9rem;min-height:5.2rem;display:grid;align-items:center;font:500 1.15rem/1.3 var(--display);letter-spacing:-.01em;color:var(--muted)}
-.note.card{padding:.9rem 1.1rem;border-radius:1.1rem;background:linear-gradient(100deg,#F3EBFF,#FFE7F3);color:var(--ink);font-weight:800}
+.note.card{padding:.9rem 1.1rem;border-radius:1.1rem;background:var(--card);color:var(--ink);font-weight:800}
 .note.in{animation:deal .55s cubic-bezier(.2,1.5,.4,1)}
 @keyframes deal{from{transform:translateY(-30px) scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 
@@ -104,19 +108,20 @@ p{margin:0;max-width:32rem}
 .prize{margin-top:.9rem;padding:1rem 1.1rem;border-radius:1.1rem;background:var(--grad);color:#fff;font:800 1.35rem/1.2 var(--display);animation:deal .55s cubic-bezier(.2,1.5,.4,1)}
 .prize small{display:block;font:500 .95rem/1.35 var(--body);opacity:.92;margin-top:.3rem}
 .pips b.shield{display:grid;place-items:center;font-size:1.15rem;font-style:normal}
+.pips b.shield.used{background:var(--soft);opacity:.45;filter:grayscale(1)}
 .skip{all:unset;cursor:pointer;display:block;margin:.9rem auto 0;padding:.4rem;color:var(--muted);font-size:.9375rem;text-decoration:underline}
 .reveal.locked .lockable{filter:blur(14px);pointer-events:none;user-select:none}
 .lockmsg{display:none;font:800 1.35rem/1.2 var(--display);margin-top:1.5rem;color:#FF8FC4}
 .reveal.locked .lockmsg{display:block}
 .pips{display:flex;gap:.45rem;margin-top:.9rem}
-.pips b{width:2.4rem;height:2.4rem;border-radius:50%;background:#F1ECFA;border:2px solid var(--line)}
+.pips b{width:2.4rem;height:2.4rem;border-radius:50%;background:var(--soft);border:2px solid var(--line)}
 .pips b.on{background:var(--grad);border-color:transparent;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
 .warn{margin-top:1rem;font:800 1.2rem/1.2 var(--display);color:var(--pink);min-height:1.5rem}
-.warn.ok{color:var(--violet)}
+.warn.ok{color:var(--accent)}
 .warn.tick{animation:tick 1s infinite}
 @keyframes tick{50%{scale:1.04}}
 
-.reveal{background:rgba(26,20,51,.94);color:#fff;padding-block:4rem;margin-top:1rem}
+.reveal{background:var(--reveal);color:#fff;padding-block:4rem;margin-top:1rem}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:1.75rem 1rem;margin:2.25rem 0 1.5rem}
 .stats dt{color:#B9AFD6;font-size:.9375rem}
 .stats dd{margin:.25rem 0 0;font:800 clamp(2.6rem,12vw,3.75rem)/1 var(--display);letter-spacing:-.04em;background:var(--grad-lt);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
@@ -129,8 +134,8 @@ p{margin:0;max-width:32rem}
 
 .about{padding-block:4rem 1rem;display:grid;gap:2rem}
 .me{position:relative;width:min(100%,22rem);padding:5px;border-radius:2rem;background:var(--grad);box-shadow:0 30px 60px -25px rgba(124,58,237,.6);rotate:-2deg}
-.me img{display:block;width:100%;height:auto;border-radius:calc(2rem - 5px);background:linear-gradient(160deg,#F6F0FF,#FFE9F4)}
-.me figcaption{position:absolute;left:1rem;bottom:1rem;background:var(--ink);color:#fff;padding:.55rem .9rem;border-radius:999px;font:600 .9375rem/1 var(--body)}
+.me img{display:block;width:100%;height:auto;border-radius:calc(2rem - 5px);background:var(--imgbg)}
+.me figcaption{position:absolute;left:1rem;bottom:1rem;background:var(--dark);color:#fff;padding:.55rem .9rem;border-radius:999px;font:600 .9375rem/1 var(--body)}
 .me figcaption a{text-decoration:none}
 figure{margin:0}
 .does{list-style:none;padding:0;margin:1.75rem 0 0;display:grid;gap:1.1rem}
@@ -145,7 +150,7 @@ figure{margin:0}
 .cta .btn{margin-top:1.5rem;min-height:3.75rem;font-size:1.15rem}
 footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem;color:var(--muted);display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between}
 
-.hud{position:fixed;left:50%;bottom:calc(.75rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(46rem,calc(100% - 1.25rem));background:var(--ink);color:#fff;border-radius:1.15rem;padding:.7rem .95rem;display:none;grid-template-columns:auto 1fr auto;gap:.9rem;align-items:center;box-shadow:0 18px 44px -12px rgba(124,58,237,.6);z-index:10;font-size:.875rem;border:1px solid rgba(255,255,255,.22)}
+.hud{position:fixed;left:50%;bottom:calc(.75rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(46rem,calc(100% - 1.25rem));background:var(--dark);color:#fff;border-radius:1.15rem;padding:.7rem .95rem;display:none;grid-template-columns:auto 1fr auto;gap:.9rem;align-items:center;box-shadow:0 18px 44px -12px rgba(124,58,237,.6);z-index:10;font-size:.875rem;border:1px solid rgba(255,255,255,.22)}
 .js .hud{display:grid}
 .hud .k{color:#B9AFD6;display:block;font-size:.75rem;line-height:1.2}
 .hud .v{font:800 1.15rem/1.1 var(--display);font-variant-numeric:tabular-nums}
@@ -165,6 +170,13 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
 #fin span{display:block;font:800 1.5rem/1 var(--display);color:#fff;margin-top:.5rem}
 @keyframes fin{0%{opacity:0;scale:.2;rotate:-8deg}18%{opacity:1;scale:1.08;rotate:2deg}28%{scale:1;rotate:0deg}80%{opacity:1;scale:1}100%{opacity:0;scale:1.25}}
 
+@media (prefers-color-scheme:dark){
+  :root{--paper:#110D22;--panel:#1D1736;--ink:#F4F0FF;--muted:#A99FC8;--line:#322A55;--dark:#2A2150;--soft:#2E2650;--accent:#C4A5FF;--reveal:rgba(34,26,66,.92);
+    --card:linear-gradient(100deg,#34286A,#5A2452);--imgbg:linear-gradient(160deg,#2A2150,#4A2148)}
+  .widget{box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+  .reveal .exp{background:#3A2F63}
+  .hud{background:#2A2150}
+}
 @media (min-width:761px){
   .wrap{padding-inline:1.5rem}
   h1{font-size:clamp(4rem,9.5vw,7.5rem);max-width:11ch}
@@ -255,11 +267,29 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
   </div>
 </section>
 
+<section class="mech" id="game">
+  <div class="wrap">
+    <div>
+      <h2>Scratch and win.</h2>
+      <p>Match three. There's a prize under there.</p>
+    </div>
+    <div class="play">
+      <div class="widget">
+        <div class="scratch" data-sc><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><canvas aria-label="Scratch card"></canvas></div>
+        <p class="hint" data-sh>Scratch with your finger or mouse.</p>
+        <button class="btn wide" data-claim hidden>Claim your Grace Day</button>
+        <div class="prize" data-prize hidden>Grace Day won<small>Hold on to it and keep scrolling. Everyone wins this card, by the way.</small></div>
+        <button class="skip" data-gskip>Skip</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="mech" data-streak id="streak">
   <div class="wrap">
     <div>
       <h2>You're on a streak.</h2>
-      <p>You never asked for one.</p>
+      <p>Bad news: you missed yesterday.</p>
     </div>
     <div class="play">
       <div class="widget">
@@ -270,25 +300,7 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
       </div>
       <div class="exp" id="exp-streak">
         <div class="n">3/4</div>
-        <div><strong>The streak</strong><span>Losing it hurts more than earning it felt good.</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="mech" id="game">
-  <div class="wrap">
-    <div>
-      <h2>Scratch and win.</h2>
-      <p>Match three to protect your streak.</p>
-    </div>
-    <div class="play">
-      <div class="widget">
-        <div class="scratch" data-sc><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><canvas aria-label="Scratch card"></canvas></div>
-        <p class="hint" data-sh>Scratch with your finger or mouse.</p>
-        <button class="btn wide" data-claim hidden>Claim your Grace Day</button>
-        <div class="prize" data-prize hidden>Grace Day added to your streak<small>Miss a day and it survives. Everyone wins this card: a free win buys the next visit.</small></div>
-        <button class="skip" data-gskip>Skip</button>
+        <div><strong>The streak</strong><span>Relief out of thin air. I made the threat, then handed you the rescue.</span></div>
       </div>
     </div>
   </div>
@@ -300,13 +312,13 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
     <p class="lockmsg">Locked. Scratch the card first.</p>
     <div class="lockable">
     <dl class="stats">
-      <div><dt>Time on this page</dt><dd data-time>0:00</dd><small>Typical page: 0:54</small></div>
+      <div><dt>Time on this page</dt><dd data-time>0:00</dd><small>55% of visits end before 0:15</small></div>
       <div><dt>Scrolled</dt><dd><span data-scroll>0</span>%</dd><small>Typical page: <span data-bscroll>50</span>%</small></div>
       <div><dt>Boxes opened</dt><dd data-boxes>0</dd></div>
       <div><dt>Mechanics found</dt><dd><span data-found>0</span>/4</dd></div>
     </dl>
     <p class="verdict" data-verdict aria-live="polite"></p>
-    <p class="src">Typical figures: <a href="https://contentsquare.com/guides/digital-experience-benchmark/engagement/">Contentsquare Digital Experience Benchmark</a>. Yours are counted in your browser and sent nowhere.</p>
+    <p class="src">Sources: <a href="https://time.com/12933/what-you-think-you-know-about-the-web-is-wrong/">Chartbeat</a> for time, <a href="https://contentsquare.com/guides/digital-experience-benchmark/engagement/">Contentsquare</a> for scroll. Your numbers are counted in your browser and sent nowhere.</p>
     <button class="btn wide" data-find="gap" data-last>Find the last one</button>
     </div>
     <div class="exp" id="exp-gap">
@@ -372,7 +384,7 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
   var found={},nFound=0,boxes=0,streak=0,secs=0,maxScroll=0;
   var hud=document.querySelector('.hud');
   var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var BENCH_TIME=54,BENCH_SCROLL=innerWidth<=760?45:50; // Contentsquare benchmark figures
+  var BENCH_TIME=15,BENCH_SCROLL=innerWidth<=760?45:50,grace=false; // Chartbeat: 55% of visits last under 15 s. Contentsquare: scroll rate
   set('[data-bscroll]',BENCH_SCROLL);
   function buzz(p){if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 
@@ -428,7 +440,7 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
   setInterval(function(){
     if(document.hidden)return;
     secs++;set('[data-time]',Math.floor(secs/60)+':'+('0'+secs%60).slice(-2));
-    if(secs>BENCH_TIME)set('[data-verdict]',"You've stayed "+(secs/BENCH_TIME).toFixed(1)+'x longer than a typical page visit.');
+    if(secs>BENCH_TIME)set('[data-verdict]',"You've stayed "+(secs/BENCH_TIME).toFixed(1)+'x past the point where most visitors leave.');
   },1000);
 
   addEventListener('scroll',function(){
@@ -463,7 +475,9 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
   var pips=$('[data-pips] b'),warn=document.querySelector('[data-warn]'),keep=document.querySelector('[data-keep]'),timer,armed=false;
   function endThreat(kept){
     clearInterval(timer);keep.hidden=true;warn.classList.remove('tick');warn.classList.add('ok');
-    warn.textContent=kept?'Kept. It never existed.':'It never resets. You still flinched.';
+    var sh=document.querySelector('[data-pips] .shield');
+    if(kept&&grace&&sh){sh.classList.add('used');set('[data-streakn]',streak);warn.textContent='Saved, with a prize I handed you a minute ago.'}
+    else warn.textContent=kept?'Kept. It was never at risk.':'It never resets. You still flinched.';
     find('streak',warn);
   }
   keep.addEventListener('click',function(){endThreat(true)});
@@ -477,6 +491,7 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
     var io2=new IntersectionObserver(function(es){
       if(!es[0].isIntersecting||armed)return;
       armed=true;var t=9;keep.hidden=false;warn.classList.add('tick');
+      keep.textContent=grace?'Use my Grace Day':'Keep my streak';
       warn.textContent='Streak resets in '+t+'s';
       timer=setInterval(function(){
         t--;if(t<=0){endThreat(false);return}
@@ -528,7 +543,7 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
     cv.addEventListener('pointerup',function(){lx=ly=null;check()});
     function unlock(){if(unlocked)return;unlocked=true;rev.classList.remove('locked');skip.hidden=true}
     claim.addEventListener('click',function(){
-      claim.hidden=true;prize.hidden=false;hint.hidden=true;unlock();
+      claim.hidden=true;prize.hidden=false;hint.hidden=true;grace=true;unlock();
       var sp=document.createElement('b');sp.className='on shield';sp.textContent=SH;document.querySelector('[data-pips]').appendChild(sp);
       set('[data-streakn]',streak+' +'+SH);
       burstAt(innerWidth/2,innerHeight/2,160);burst(prize,90);buzz([30,60,30,60,160]);
