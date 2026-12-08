@@ -93,6 +93,14 @@ p{margin:0;max-width:32rem}
 .note.in{animation:deal .55s cubic-bezier(.2,1.5,.4,1)}
 @keyframes deal{from{transform:translateY(-30px) scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 
+.game canvas{display:block;width:100%;height:300px;border-radius:1rem;background:linear-gradient(180deg,#1A1433,#2A2150);touch-action:pan-y;cursor:none}
+.gbar{display:flex;justify-content:space-between;align-items:baseline;margin-top:.9rem}
+.gbar b{font:800 2.4rem/1 var(--display);letter-spacing:-.03em}
+.gbar>span{color:var(--muted);font-weight:500}
+.skip{all:unset;cursor:pointer;display:block;margin:.9rem auto 0;padding:.4rem;color:var(--muted);font-size:.9375rem;text-decoration:underline}
+.reveal.locked .lockable{filter:blur(14px);pointer-events:none;user-select:none}
+.lockmsg{display:none;font:800 1.35rem/1.2 var(--display);margin-top:1.5rem;color:#FF8FC4}
+.reveal.locked .lockmsg{display:block}
 .pips{display:flex;gap:.45rem;margin-top:.9rem}
 .pips b{width:2.4rem;height:2.4rem;border-radius:50%;background:#F1ECFA;border:2px solid var(--line)}
 .pips b.on{background:var(--grad);border-color:transparent;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
@@ -261,9 +269,28 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
   </div>
 </section>
 
+<section class="mech" id="game">
+  <div class="wrap">
+    <div>
+      <h2>Catch 15 to unlock your results.</h2>
+      <p>Move your finger or your mouse.</p>
+    </div>
+    <div class="play">
+      <div class="widget game">
+        <canvas id="gm" aria-label="Catching game"></canvas>
+        <div class="gbar"><b><span data-gs>0</span>/15</b><span data-gt></span></div>
+        <button class="btn wide" data-gplay>Play</button>
+        <button class="skip" data-gskip>Skip the game</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="reveal" data-streak>
   <div class="wrap">
     <h2>Here's what it did to you.</h2>
+    <p class="lockmsg">Locked. Catch 15 first.</p>
+    <div class="lockable">
     <dl class="stats">
       <div><dt>Time on this page</dt><dd data-time>0:00</dd><small>Typical page: 0:54</small></div>
       <div><dt>Scrolled</dt><dd><span data-scroll>0</span>%</dd><small>Typical page: <span data-bscroll>50</span>%</small></div>
@@ -273,6 +300,7 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
     <p class="verdict" data-verdict aria-live="polite"></p>
     <p class="src">Typical figures: <a href="https://contentsquare.com/guides/digital-experience-benchmark/engagement/">Contentsquare Digital Experience Benchmark</a>. Yours are counted in your browser and sent nowhere.</p>
     <button class="btn wide" data-find="gap" data-last>Find the last one</button>
+    </div>
     <div class="exp" id="exp-gap">
       <div class="n">4/4</div>
       <div><strong>The open loop</strong><span>"3 of 4" is impossible to walk away from.</span></div>
@@ -449,6 +477,54 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
     },{threshold:.6});
     io2.observe(document.querySelector('#streak .widget'));
   }
+  // catching game: gates the results, played with pointer x
+  (function(){
+    var cv=document.getElementById('gm'),g=cv.getContext('2d'),rev=document.querySelector('.reveal');
+    var play=document.querySelector('[data-gplay]'),skip=document.querySelector('[data-gskip]');
+    var W,H,dpr,px,items=[],score=0,run=false,t0=0,lastT=0,spawn=0,best=0,GOAL=15,unlocked=false;
+    rev.classList.add('locked');
+    function fit(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);if(px==null)px=W/2}
+    function unlock(){if(unlocked)return;unlocked=true;rev.classList.remove('locked');skip.hidden=true}
+    function move(e){var r=cv.getBoundingClientRect();px=Math.max(42,Math.min(W-42,e.clientX-r.left))}
+    addEventListener('pointermove',function(e){if(run)move(e)},{passive:true});
+    cv.addEventListener('pointerdown',move);
+    function draw(){
+      g.clearRect(0,0,W,H);
+      items.forEach(function(o){
+        var gr=g.createRadialGradient(o.x-3,o.y-3,1,o.x,o.y,o.r);
+        gr.addColorStop(0,o.gold?'#fff':'#FF8FC4');gr.addColorStop(1,o.gold?'#FFD86B':'#7C3AED');
+        g.shadowColor=o.gold?'#FFD86B':'#DB2777';g.shadowBlur=16;g.fillStyle=gr;g.beginPath();g.arc(o.x,o.y,o.r,0,6.283);g.fill()});
+      g.shadowBlur=22;g.shadowColor='#DB2777';
+      var pg=g.createLinearGradient(px-42,0,px+42,0);pg.addColorStop(0,'#7C3AED');pg.addColorStop(1,'#DB2777');
+      g.fillStyle=pg;g.beginPath();g.roundRect(px-42,H-30,84,16,8);g.fill();g.shadowBlur=0;
+    }
+    function loop(ms){
+      if(!run)return;
+      var dt=Math.min((ms-lastT)/1000,.05);lastT=ms;spawn-=dt;
+      if(spawn<=0){spawn=Math.max(.32,.62-score*.02);var gold=Math.random()<.15;
+        items.push({x:20+Math.random()*(W-40),y:-14,r:gold?13:10,vy:150+score*9+Math.random()*50,gold:gold})}
+      items=items.filter(function(o){
+        o.y+=o.vy*dt;
+        if(o.y+o.r>=H-30&&o.y<H-8&&Math.abs(o.x-px)<42+o.r){
+          score=Math.min(GOAL,score+(o.gold?3:1));set('[data-gs]',score);buzz(o.gold?[15,30,15]:10);
+          var r=cv.getBoundingClientRect();burstAt(r.left+o.x,r.top+o.y,o.gold?28:10);return false}
+        return o.y<H+20});
+      set('[data-gt]',((ms-t0)/1000).toFixed(1)+'s');
+      draw();
+      if(score>=GOAL){run=false;items=[];draw();
+        var secsG=(ms-t0)/1000;if(!best||secsG<best)best=secsG;
+        set('[data-gt]','Done in '+secsG.toFixed(1)+'s');play.hidden=false;play.textContent='Play again, beat '+best.toFixed(1)+'s';
+        burst(cv,140);buzz([30,60,120]);unlock();return}
+      requestAnimationFrame(loop);
+    }
+    play.addEventListener('click',function(){
+      fit();score=0;items=[];spawn=0;set('[data-gs]',0);play.hidden=true;run=true;
+      requestAnimationFrame(function(ms){t0=lastT=ms;loop(ms)});
+    });
+    skip.addEventListener('click',unlock);
+    addEventListener('resize',function(){fit();draw()});
+    fit();draw();
+  })();
   lastLabel();
 })();
 </script>
