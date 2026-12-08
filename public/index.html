@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>noclip. Martin Lond, retention and gamification product lead</title>
+<meta name="description" content="This page runs four retention mechanics on you while you read, then shows you what they did. Martin Lond designs engagement loops for product teams and measures whether they worked.">
+<link rel="canonical" href="https://noclip.ee/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://noclip.ee/">
+<meta property="og:title" content="This page is trying to keep you here.">
+<meta property="og:description" content="Four retention mechanics, running live. Find them, then see what they did to your attention.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0E1320">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1320'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2319C37D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"noclip","legalName":"Noclip OÜ","url":"https://noclip.ee/","description":"Product leadership for retention, gamification, onboarding and analytics.","address":{"@type":"PostalAddress","addressLocality":"Tallinn","addressCountry":"EE"},"founder":{"@type":"Person","name":"Martin Lond","jobTitle":"Product lead","sameAs":["https://www.linkedin.com/in/martinlond/"]}}
+</script>
+<style>
+:root{
+  --paper:#EEF0F3; --panel:#FFFFFF; --ink:#0E1320; --muted:#566074;
+  --blue:#2B4BFF; --gold:#FFC93C; --green:#19C37D; --line:#D5D9E0;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--body);padding-bottom:5.5rem;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.5rem}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.03em;line-height:.98;margin:0}
+h1{font-size:clamp(2.9rem,9.5vw,7.5rem);max-width:11ch}
+h2{font-size:clamp(2rem,5vw,3.6rem);max-width:16ch}
+p{margin:0;max-width:34rem}
+.lede{font-size:1.25rem;line-height:1.5;margin-top:1.75rem}
+.muted{color:var(--muted)}
+
+.top{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 0}
+.logo{font:800 1.5rem/1 var(--display);letter-spacing:-.04em;text-decoration:none}
+.logo i{color:var(--green);font-style:normal}
+.btn{display:inline-block;font:600 1rem/1 var(--body);padding:.95rem 1.4rem;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--blue);border-color:var(--blue)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.small{padding:.65rem 1.05rem;font-size:.9375rem}
+
+.hero{padding:4.5rem 0 6rem}
+.hero .who{margin-top:2.5rem;font-size:.9375rem}
+
+.mech{padding:5rem 0;border-top:1px solid var(--line)}
+.mech .grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.mech h2+p{margin-top:1.25rem}
+.widget{background:var(--panel);border-radius:1.25rem;padding:1.75rem;border:1px solid var(--line)}
+.widget .btn{margin-top:1.25rem}
+.exp{margin-top:1.25rem;padding:1.25rem 1.4rem;border-radius:1rem;background:var(--ink);color:#fff}
+.exp strong{display:block;font:800 1.25rem/1.2 var(--display);color:var(--gold);margin-bottom:.4rem}
+.exp p{color:#DDE2EC;font-size:1rem}
+.js .exp.show{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+
+.bar{height:1rem;border-radius:999px;background:var(--paper);overflow:hidden;margin-top:1rem}
+.bar span{display:block;height:100%;width:20%;background:var(--blue);border-radius:999px;transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.big{font:800 3.25rem/1 var(--display);letter-spacing:-.04em}
+
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+.box{aspect-ratio:1;border-radius:1rem;border:0;background:var(--gold);cursor:pointer;font:800 2rem/1 var(--display);color:var(--ink);transition:transform .15s}
+.box:hover:not(:disabled){transform:translateY(-4px) rotate(-2deg)}
+.box:disabled{background:var(--paper);color:var(--muted);cursor:default}
+.note{margin-top:1.1rem;min-height:4.8em;font-weight:500;font-size:1.125rem;line-height:1.4}
+
+.pips{display:flex;gap:.5rem;margin-top:1rem}
+.pips b{width:2.25rem;height:2.25rem;border-radius:50%;background:var(--paper);border:2px solid var(--line)}
+.pips b.on{background:var(--green);border-color:var(--green)}
+.warn{margin-top:1.25rem;font-weight:600;color:#B4231F}
+.warn.ok{color:#0B7A4E}
+
+.reveal{background:var(--ink);color:#fff;padding:6rem 0;margin-top:1rem}
+.reveal h2{max-width:14ch}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin:3rem 0}
+.stats dt{color:#A9B2C4;font-size:.9375rem}
+.stats dd{margin:.35rem 0 0;font:800 clamp(2.2rem,5vw,3.75rem)/1 var(--display);letter-spacing:-.04em;color:var(--gold)}
+.reveal p{color:#DDE2EC}
+.reveal .btn{background:var(--gold);border-color:var(--gold);color:var(--ink);margin-top:1.5rem}
+.reveal .exp{background:#1B2335;max-width:34rem}
+.stance{font:800 clamp(1.6rem,3.6vw,2.6rem)/1.12 var(--display);letter-spacing:-.025em;max-width:22ch;margin-top:4rem;color:#fff}
+
+.plain{padding:5rem 0}
+.plain ul{list-style:none;padding:0;margin:2.5rem 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.plain li strong{display:block;font:800 1.35rem/1.2 var(--display);letter-spacing:-.02em;margin-bottom:.5rem}
+.path{margin:2.5rem 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.path li{display:grid;grid-template-columns:9rem 12rem 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.path span:first-child{color:var(--muted)}
+.path span:nth-child(2){font-weight:600}
+
+.cta{padding:5rem 0 6rem;border-top:1px solid var(--line)}
+.cta .btn{margin-top:2rem;font-size:1.125rem;padding:1.15rem 1.8rem}
+footer{padding:2rem 0;border-top:1px solid var(--line);font-size:.9375rem;color:var(--muted);display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:space-between}
+
+.hud{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);width:min(46rem,calc(100% - 1.5rem));background:var(--ink);color:#fff;border-radius:1.1rem;padding:.8rem 1.1rem;display:none;grid-template-columns:auto 1fr auto auto;gap:1.1rem;align-items:center;box-shadow:0 14px 40px -12px rgba(14,19,32,.55);z-index:10;font-size:.875rem;border:1px solid rgba(255,255,255,.22)}
+.js .hud{display:grid}
+.hud .k{color:#A9B2C4;display:block;font-size:.75rem;line-height:1.2}
+.hud .v{font:800 1.15rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.hud button{all:unset;cursor:pointer;display:block}
+.hud .bar{margin-top:.3rem;height:.6rem;background:#27304A}
+.hud .bar span{background:var(--gold)}
+.hud.hit{animation:hit .5s}
+@keyframes hit{30%{transform:translateX(-50%) scale(1.04)}}
+
+@media (max-width:760px){
+  .mech .grid{grid-template-columns:1fr;gap:2rem}
+  .stats{grid-template-columns:1fr 1fr}
+  .plain ul{grid-template-columns:1fr}
+  .path li{grid-template-columns:1fr;gap:.1rem}
+  .hud{gap:.75rem;padding:.7rem .85rem}
+  .hud .streak{display:none}
+  .hero{padding:2.5rem 0 4rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="logo" href="/" aria-label="noclip home">noclip<i>.</i></a>
+  <a class="btn ghost small" href="https://calendar.app.google/ihQAhwM84C95bbco7">Book a call</a>
+</header>
+
+<main>
+<section class="wrap hero" data-streak>
+  <h1>This page is trying to keep you here.</h1>
+  <p class="lede">Four retention mechanics are running on you right now. They are the same ones behind the apps you open every day. Spot them as you read, or scroll to the end and I'll show you what they did.</p>
+  <p class="who muted">Martin Lond, product lead for retention and gamification. Tallinn.</p>
+</section>
+
+<section class="mech" data-streak>
+  <div class="wrap grid">
+    <div>
+      <h2>You started at 20%.</h2>
+      <p>Look at the bar at the bottom of your screen. It was a fifth full before you had done anything at all.</p>
+    </div>
+    <div>
+      <div class="widget">
+        <div class="big"><span data-pct>20</span>%</div>
+        <div class="bar"><span data-fill></span></div>
+        <button class="btn small" data-find="head">Why was I already at 20%?</button>
+      </div>
+      <div class="exp" id="exp-head">
+        <strong>Mechanic 1: the head start</strong>
+        <p>People finish what they feel they have already begun. A bar that starts partly full gets completed more often than one that starts at zero. It is fair when the head start reflects something real, and a cheap trick when it doesn't.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mech" data-streak>
+  <div class="wrap grid">
+    <div>
+      <h2>Three boxes. Open one.</h2>
+      <p>Each holds a note from product work. You can't see which one you'll get.</p>
+    </div>
+    <div>
+      <div class="widget">
+        <div class="boxes">
+          <button class="box" aria-label="Open box 1">?</button>
+          <button class="box" aria-label="Open box 2">?</button>
+          <button class="box" aria-label="Open box 3">?</button>
+        </div>
+        <p class="note" data-note aria-live="polite"></p>
+      </div>
+      <div class="exp" id="exp-box">
+        <strong>Mechanic 2: the mystery box</strong>
+        <p>You didn't know what was inside, so you opened it. Unpredictable rewards pull harder than predictable ones. The catch is that the contents have to be worth it, or people learn the box is empty and stop opening.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mech" data-streak id="streak">
+  <div class="wrap grid">
+    <div>
+      <h2>You're on a streak.</h2>
+      <p>One point for every section you've reached. You didn't ask for it, and until a moment ago you didn't know you had it.</p>
+    </div>
+    <div>
+      <div class="widget">
+        <div class="big"><span data-streakn>0</span> in a row</div>
+        <div class="pips" data-pips><b></b><b></b><b></b><b></b><b></b></div>
+        <p class="warn" data-warn aria-live="polite"></p>
+        <button class="btn small" data-keep hidden>Keep my streak</button>
+      </div>
+      <div class="exp" id="exp-streak">
+        <strong>Mechanic 3: the streak</strong>
+        <p data-streakexp>Losing a streak hurts more than earning one feels good, so people act to protect it. Nothing here was ever going to reset. A good streak has a grace day and rewards the habit. A bad one just punishes a missed Tuesday.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal" data-streak>
+  <div class="wrap">
+    <h2>Here is what it did to you.</h2>
+    <dl class="stats">
+      <div><dt>Time on this page</dt><dd data-time>0:00</dd></div>
+      <div><dt>Scrolled</dt><dd><span data-scroll>0</span>%</dd></div>
+      <div><dt>Boxes opened</dt><dd data-boxes>0</dd></div>
+      <div><dt>Mechanics found</dt><dd><span data-found>0</span> of 4</dd></div>
+    </dl>
+    <p>Counted in your browser. Nothing was stored or sent anywhere.</p>
+    <button class="btn" data-find="gap" data-last>Show me the last one</button>
+    <div class="exp" id="exp-gap">
+      <strong>Mechanic 4: the open loop</strong>
+      <p>A counter that says "3 of 4" is hard to leave alone. The closer people get to a goal, the harder they push to finish it. That counter has followed you down the whole page.</p>
+    </div>
+    <p class="stance">Every one of these was a decision. They can respect the people using a product or exploit them. I build the first kind, and I measure whether it worked.</p>
+  </div>
+</section>
+
+<section class="wrap plain">
+  <h2>What I do for product teams.</h2>
+  <ul>
+    <li><strong>Retention and engagement</strong>Streaks, rewards and progress systems designed around what users came to do, with stop rules agreed before launch.</li>
+    <li><strong>Onboarding and activation</strong>The first session, cut down to the one journey that brings people back for a second.</li>
+    <li><strong>Analytics you can decide on</strong>A tracking plan and shared metrics, so product and finance read the same numbers.</li>
+  </ul>
+</section>
+
+<section class="wrap plain" style="padding-top:0">
+  <h2>In digital product since 2014.</h2>
+  <p class="lede">noclip is me. You work with the person who writes the specs and reads the data.</p>
+  <ol class="path">
+    <li><span>2014 to 2018</span><span>Kaubamaja</span><span>E-commerce development and management</span></li>
+    <li><span>2018 to 2022</span><span>Finestmedia</span><span>Head of Commerce, digital transformation</span></li>
+    <li><span>2020 to 2025</span><span>Scorestars</span><span>Co-founder and Chief Product Officer. A white-label fantasy sports platform for European basketball.</span></li>
+    <li><span>2025 to now</span><span>noclip</span><span>Product lead for retention and gamification</span></li>
+  </ol>
+</section>
+
+<section class="wrap cta">
+  <h2>Let's look at your product.</h2>
+  <p class="lede">Thirty minutes to see where it's stuck and whether I'm the right person to help.</p>
+  <a class="btn" href="https://calendar.app.google/ihQAhwM84C95bbco7">Book a 30-minute call</a>
+</section>
+</main>
+
+<footer class="wrap">
+  <span>Noclip OÜ, reg. 17342561, Tallinn</span>
+  <a href="https://www.linkedin.com/in/martinlond/">LinkedIn</a>
+</footer>
+
+<aside class="hud" aria-label="Your session on this page">
+  <div><span class="k">Time here</span><span class="v" data-time>0:00</span></div>
+  <button data-find="head" aria-label="Progress, tap to learn why it started at 20 percent">
+    <span class="k">Progress <span data-pct>20</span>%</span>
+    <div class="bar"><span data-fill></span></div>
+  </button>
+  <div class="streak"><span class="k">Streak</span><span class="v" data-streakn>0</span></div>
+  <div><span class="k">Found</span><span class="v"><span data-found>0</span> of 4</span></div>
+</aside>
+
+<script>
+(function(){
+  var $=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var set=function(s,v){$(s).forEach(function(e){e.textContent=v})};
+  var found={},nFound=0,boxes=0,streak=0,secs=0,maxScroll=0;
+  var hud=document.querySelector('.hud');
+
+  $('.exp').forEach(function(e){e.hidden=true});
+
+  function find(id){
+    if(found[id])return;
+    found[id]=1;nFound++;
+    var e=document.getElementById('exp-'+id);
+    e.hidden=false;e.classList.add('show');
+    var pct=20+nFound*20;
+    set('[data-pct]',pct);set('[data-found]',nFound);
+    $('[data-fill]').forEach(function(b){b.style.width=pct+'%'});
+    hud.classList.remove('hit');void hud.offsetWidth;hud.classList.add('hit');
+    lastLabel();
+  }
+  function lastLabel(){
+    var b=document.querySelector('[data-last]');
+    if(found.gap){b.hidden=true;return}
+    b.textContent=nFound===3?'Find the last one':'Show me the open loop';
+  }
+  $('[data-find]').forEach(function(b){b.addEventListener('click',function(){find(b.dataset.find)})});
+
+  // time on page, counted only while the tab is visible
+  setInterval(function(){
+    if(document.hidden)return;
+    secs++;set('[data-time]',Math.floor(secs/60)+':'+('0'+secs%60).slice(-2));
+  },1000);
+
+  addEventListener('scroll',function(){
+    var h=document.documentElement,p=Math.round(100*(h.scrollTop+innerHeight)/h.scrollHeight);
+    if(p>maxScroll){maxScroll=Math.min(p,100);set('[data-scroll]',maxScroll)}
+  },{passive:true});
+
+  // mystery boxes
+  var notes=[
+    'A login is not activity. Measure the thing people came to do.',
+    'Leaderboards make most users feel they lost. Rank people against their own last week.',
+    'Every reward needs a stop rule before launch, not after the budget is gone.',
+    'A streak with no grace day ends the habit on one bad Tuesday.',
+    'Ship the tracking plan with the feature. Events added later never match.',
+    'Cut the first version to one journey a real user can finish.',
+    'If product and finance read different numbers, fix that before any experiment.',
+    'A step nobody skips is either essential or mandatory. Check which.'
+  ].sort(function(){return Math.random()-.5});
+  $('.box').forEach(function(b){b.addEventListener('click',function(){
+    b.disabled=true;b.textContent='\u2713';
+    document.querySelector('[data-note]').textContent=notes[boxes];
+    boxes++;set('[data-boxes]',boxes);find('box');
+  })});
+
+  // streak: one point per section reached, plus a reset threat that never fires
+  var pips=$('[data-pips] b'),warn=document.querySelector('[data-warn]'),keep=document.querySelector('[data-keep]'),timer,armed=false;
+  function endThreat(kept){
+    clearInterval(timer);keep.hidden=true;warn.classList.add('ok');
+    warn.textContent=kept?'Kept. You just protected something that did not exist a minute ago.':'It did not reset. Nothing here punishes you.';
+    find('streak');
+  }
+  keep.addEventListener('click',function(){endThreat(true)});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting)return;
+      io.unobserve(e.target);streak++;set('[data-streakn]',streak);
+      if(pips[streak-1])pips[streak-1].classList.add('on');
+    })},{threshold:.25});
+    $('[data-streak]').forEach(function(s){io.observe(s)});
+    var io2=new IntersectionObserver(function(es){
+      if(!es[0].isIntersecting||armed)return;
+      armed=true;var t=9;keep.hidden=false;
+      warn.textContent='Your streak resets in '+t+' seconds.';
+      timer=setInterval(function(){
+        t--;if(t<=0){endThreat(false);return}
+        warn.textContent='Your streak resets in '+t+' second'+(t===1?'':'s')+'.';
+      },1000);
+    },{threshold:.6});
+    io2.observe(document.querySelector('#streak .widget'));
+  }
+  lastLabel();
+})();
+</script>
+</body>
+</html>

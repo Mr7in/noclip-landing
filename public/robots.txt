@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://noclip.ee/sitemap.xml
