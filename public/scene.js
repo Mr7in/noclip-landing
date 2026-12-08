@@ -83,7 +83,17 @@ const rig = new THREE.Group();
 rig.add(orb, dots);
 scene.add(rig);
 
-let w = 0, h = 0, mx = 0, my = 0, tx = 0, ty = 0, scrollT = 0, level = 0, kick = 0;
+// finale burst: particles thrown from the centre when the last mechanic is found
+const BN = 2200, bpos = new Float32Array(BN * 3), bvel = new Float32Array(BN * 3), bcol = new Float32Array(BN * 3);
+for (let i = 0; i < BN; i++) { c.copy(a).lerp(b, Math.random()).lerp(new THREE.Color('#ffffff'), Math.random() * 0.5); bcol.set([c.r, c.g, c.b], i * 3); }
+const bg = new THREE.BufferGeometry();
+bg.setAttribute('position', new THREE.BufferAttribute(bpos, 3));
+bg.setAttribute('color', new THREE.BufferAttribute(bcol, 3));
+const boom = new THREE.Points(bg, new THREE.PointsMaterial({ size: 0.09, vertexColors: true, transparent: true, opacity: 0, depthWrite: false }));
+boom.visible = false;
+scene.add(boom);
+
+let w = 0, h = 0, mx = 0, my = 0, tx = 0, ty = 0, scrollT = 0, level = 0, kick = 0, fin = -1, fired = false, last = 0;
 function size() {
   w = innerWidth; h = innerHeight;
   renderer.setSize(w, h, false);
@@ -92,24 +102,62 @@ function size() {
 addEventListener('resize', size); size();
 addEventListener('pointermove', e => { tx = e.clientX / w * 2 - 1; ty = e.clientY / h * 2 - 1; }, { passive: true });
 addEventListener('noclip:found', e => { level = e.detail; kick = 1; if (still) frame(0); });
+addEventListener('noclip:finale', () => { if (still) return; fin = 0; fired = false; canvas.classList.add('front'); });
+
+function fire() {
+  for (let i = 0; i < BN; i++) {
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), v = 2.5 + Math.random() * 9;
+    bpos[i * 3] = bpos[i * 3 + 1] = bpos[i * 3 + 2] = 0;
+    bvel[i * 3] = Math.sin(ph) * Math.cos(th) * v;
+    bvel[i * 3 + 1] = Math.cos(ph) * v;
+    bvel[i * 3 + 2] = Math.sin(ph) * Math.sin(th) * v * 0.6;
+  }
+  boom.visible = true; boom.material.opacity = 1;
+}
 
 function frame(ms) {
-  const t = ms / 1000;
+  const t = ms / 1000, raw = Math.min(t - last, 0.5), dt = Math.min(raw, 0.05); last = t;
   mx += (tx - mx) * 0.06; my += (ty - my) * 0.06;
   const sc = Math.min(scrollY / (h * 0.9), 1);
   scrollT += (sc - scrollT) * 0.08;
   kick *= 0.94;
   const wide = w > 760;
-  const half = Math.tan(camera.fov * Math.PI / 360) * camera.position.z * camera.aspect;
-  // hero: large on the right. after the hero: smaller, parked at the right edge.
-  const x0 = wide ? half * 0.6 : half * 0.45, x1 = wide ? half * 0.98 : half * 1.0;
-  rig.position.x = x0 + (x1 - x0) * scrollT + mx * 0.25;
-  rig.position.y = (wide ? 0.1 : 1.2) - scrollT * 0.3 - my * 0.2;
-  const s = (wide ? 1 : 0.62) * (1 - scrollT * 0.3) * (1 + level * 0.05 + kick * 0.12);
+  const halfH = Math.tan(camera.fov * Math.PI / 360) * camera.position.z, half = halfH * camera.aspect;
+  // desktop: large on the right, then parked at the right edge.
+  // mobile: centred in the lower half of the first screen, then a sliver at the right edge.
+  const x0 = wide ? half * 0.6 : 0, x1 = wide ? half * 1.1 : half * 1.25;
+  const y0 = wide ? 0.1 : -halfH * 0.5, y1 = wide ? -0.2 : 0.2;
+  let x = x0 + (x1 - x0) * scrollT + mx * 0.25;
+  let y = y0 + (y1 - y0) * scrollT - my * 0.2;
+  let s = (wide ? 1 : Math.min(half / 1.9, 0.72)) * (1 - scrollT * 0.3) * (1 + level * 0.05 + kick * 0.12);
+  let amp = 0.2 + level * 0.035;
+
+  if (fin >= 0) {
+    fin += raw;
+    const base = wide ? 1 : Math.min(half / 1.6, 0.85);
+    if (fin < 0.5) {                      // charge: pull to the centre and shrink
+      const k = fin / 0.5, e = k * k;
+      x += (0 - x) * e; y += (0 - y) * e; s += (base * 0.25 - s) * e; amp = 0.2 + k * 0.5;
+    } else {
+      if (!fired) { fired = true; fire(); }
+      const k = Math.min((fin - 0.5) / 2.6, 1), spring = 1 + 0.9 * Math.exp(-k * 7) * Math.cos(k * 22);
+      const back = k * k * k;             // drift home at the end
+      x = x * back; y = y * back; s = base * spring * (1 - back) + s * back; amp = 0.5 - 0.25 * k;
+      for (let i = 0; i < BN * 3; i += 3) {
+        bpos[i] += bvel[i] * dt; bpos[i + 1] += bvel[i + 1] * dt; bpos[i + 2] += bvel[i + 2] * dt;
+        bvel[i] *= 0.985; bvel[i + 1] = bvel[i + 1] * 0.985 - 1.2 * dt; bvel[i + 2] *= 0.985;
+      }
+      bg.attributes.position.needsUpdate = true;
+      boom.material.opacity = Math.max(1 - k * 1.1, 0);
+      if (k >= 1) { fin = -1; boom.visible = false; canvas.classList.remove('front'); }
+    }
+  }
+
+  rig.position.set(x, y, 0);
   rig.scale.setScalar(s);
   orb.rotation.y = t * 0.12 + mx * 0.6; orb.rotation.x = my * 0.4;
   dots.rotation.y = -t * 0.05 + mx * 0.3; dots.rotation.x = 0.3 + my * 0.2;
-  uniforms.uTime.value = t; uniforms.uAmp.value = 0.2 + level * 0.035; uniforms.uKick.value = kick;
+  uniforms.uTime.value = t * (fin >= 0 ? 2.5 : 1); uniforms.uAmp.value = amp; uniforms.uKick.value = kick;
   renderer.render(scene, camera);
 }
 if (still) { frame(0); addEventListener('scroll', () => frame(0), { passive: true }); }

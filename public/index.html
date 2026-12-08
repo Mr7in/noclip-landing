@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>noclip. Martin Lond, retention and gamification product lead</title>
 <meta name="description" content="This page runs four retention mechanics on you while you read, then shows you what they did. Martin Lond designs engagement loops for product teams and measures whether they worked.">
 <link rel="canonical" href="https://noclip.ee/">
@@ -17,9 +17,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"ProfessionalService","name":"noclip","legalName":"Noclip OÜ","url":"https://noclip.ee/","description":"Product leadership for retention, gamification, onboarding and analytics.","address":{"@type":"PostalAddress","addressLocality":"Tallinn","addressCountry":"EE"},"founder":{"@type":"Person","name":"Martin Lond","jobTitle":"Product lead","sameAs":["https://www.linkedin.com/in/martinlond/"]}}
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"noclip","legalName":"Noclip OÜ","url":"https://noclip.ee/","image":"https://noclip.ee/martin.webp","description":"Product leadership for retention, gamification, onboarding and analytics.","address":{"@type":"PostalAddress","addressLocality":"Tallinn","addressCountry":"EE"},"founder":{"@type":"Person","name":"Martin Lond","jobTitle":"Product lead","sameAs":["https://www.linkedin.com/in/martinlond/"]}}
 </script>
 <style>
+/* mobile first; desktop overrides live in the min-width block at the end */
 :root{
   --paper:#FBF9FF; --panel:#FFFFFF; --ink:#1A1433; --muted:#635C7A; --line:#E6E0F2;
   --violet:#7C3AED; --pink:#DB2777;
@@ -30,112 +31,158 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;background:var(--paper)}
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity 1.2s}
-#gl.on{opacity:1}
-.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-body{margin:0;color:var(--ink);font:400 1.0625rem/1.6 var(--body);padding-bottom:5.5rem;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;background:var(--paper);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:400 1.0625rem/1.5 var(--body);padding-bottom:calc(5.5rem + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:4px}
-.wrap{max-width:68rem;margin:0 auto;padding:0 1.5rem}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:6px}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#gl.on{opacity:1}
+#gl.front{z-index:15}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrap{max-width:68rem;margin:0 auto;padding-inline:1.25rem}
 h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.03em;line-height:.98;margin:0}
-h1{font-size:clamp(2.9rem,9.5vw,7.5rem);max-width:11ch}
-h2{font-size:clamp(2rem,5vw,3.6rem);max-width:16ch}
-p{margin:0;max-width:34rem}
-.lede{font-size:1.25rem;line-height:1.5;margin-top:1.75rem}
+h1{font-size:clamp(3.1rem,15vw,7.5rem);max-width:10ch}
+h2{font-size:clamp(2.25rem,9.5vw,3.6rem);max-width:14ch}
+p{margin:0;max-width:32rem}
+.lede{font-size:1.2rem;line-height:1.4;margin-top:1.1rem;font-weight:500}
 .muted{color:var(--muted)}
 
-.top{display:flex;justify-content:space-between;align-items:center;padding-block:1.5rem}
-.logo{font:800 1.5rem/1 var(--display);letter-spacing:-.04em;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding-block:1.1rem}
+.logo{font:800 1.6rem/1 var(--display);letter-spacing:-.04em;text-decoration:none}
 .logo i{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.btn{display:inline-block;font:600 1rem/1 var(--body);padding:.95rem 1.4rem;border-radius:999px;border:0;background:var(--grad);color:#fff;text-decoration:none;cursor:pointer;box-shadow:0 12px 30px -10px rgba(124,58,237,.6);transition:transform .15s,box-shadow .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;font:600 1.0625rem/1 var(--body);padding:0 1.6rem;border-radius:999px;border:0;background:var(--grad);color:#fff;text-decoration:none;cursor:pointer;box-shadow:0 12px 30px -10px rgba(124,58,237,.6);transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
 .btn:hover{transform:translateY(-2px);box-shadow:0 18px 36px -10px rgba(219,39,119,.6)}
-.btn.small{padding:.65rem 1.05rem;font-size:.9375rem}
+.btn:active{transform:scale(.96)}
+.btn.small{min-height:2.75rem;padding:0 1.15rem;font-size:.9375rem}
+.btn.wide{width:100%}
 
-.hero{padding-block:4.5rem 6rem;min-height:calc(100vh - 6rem)}
-.hero .who{margin-top:2.5rem;font-size:.9375rem}
+.hero{display:flex;flex-direction:column;min-height:calc(100svh - 10.5rem);padding-block:1rem 2rem}
+.hero .who{margin-top:.9rem;font-size:.9375rem}
+.hero .go{margin-top:auto;align-self:flex-start}
 
-.mech{padding:5rem 0}
-.mech .grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
-.mech h2+p{margin-top:1.25rem}
-.widget{background:var(--panel);border-radius:1.5rem;padding:1.75rem;border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(124,58,237,.35)}
-.widget .btn{margin-top:1.25rem}
-.exp{margin-top:1.25rem;padding:1.25rem 1.4rem;border-radius:1rem;background:var(--ink);color:#fff}
-.exp strong{display:block;font:800 1.25rem/1.2 var(--display);margin-bottom:.4rem;background:var(--grad-lt);-webkit-background-clip:text;background-clip:text;color:transparent}
-.exp p{color:#E4DEF5;font-size:1rem}
-.js .exp.show{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
-@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.mech{padding-block:3.5rem}
+.mech h2+p{margin-top:.75rem;font-size:1.15rem;font-weight:500}
+.mech .play{margin-top:1.5rem}
+.widget{background:var(--panel);border-radius:1.5rem;padding:1.25rem;border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(124,58,237,.4)}
+.widget .btn{margin-top:1.1rem}
 
-.bar{height:1rem;border-radius:999px;background:var(--paper);overflow:hidden;margin-top:1rem}
-.bar span{display:block;height:100%;width:20%;background:var(--grad);border-radius:999px;transition:width .6s cubic-bezier(.2,.9,.3,1)}
-.big{font:800 3.25rem/1 var(--display);letter-spacing:-.04em}
+/* unlocked mechanic: badge, name, one punchline */
+.exp{display:flex;gap:.9rem;align-items:center;margin-top:.9rem;padding:.95rem 1.1rem;border-radius:1.25rem;background:var(--ink);color:#fff}
+.exp .n{flex:none;width:3rem;height:3rem;border-radius:50%;background:var(--grad);display:grid;place-items:center;font:800 1rem/1 var(--display)}
+.exp strong{display:block;font:800 1.2rem/1.15 var(--display);background:var(--grad-lt);-webkit-background-clip:text;background-clip:text;color:transparent}
+.exp span{display:block;margin-top:.15rem;color:#E4DEF5;font-size:1.02rem;line-height:1.3}
+.exp.show{animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.8) translateY(12px);opacity:0}to{transform:none;opacity:1}}
 
-.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;perspective:700px}
-.box{aspect-ratio:1;border-radius:1rem;border:0;background:var(--grad);cursor:pointer;font:800 2.25rem/1 var(--display);color:#fff;transition:transform .5s cubic-bezier(.2,1.3,.4,1),box-shadow .2s;box-shadow:0 14px 28px -12px rgba(124,58,237,.7)}
-.box:nth-child(2){animation:bob 2.4s ease-in-out .3s infinite}.box:nth-child(1){animation:bob 2.4s ease-in-out infinite}.box:nth-child(3){animation:bob 2.4s ease-in-out .6s infinite}
-@keyframes bob{50%{translate:0 -6px}}
-.box:hover:not(:disabled){transform:rotate(-4deg) scale(1.05)}
-.box:disabled{background:#F1ECFA;color:var(--violet);cursor:default;transform:rotateY(180deg);box-shadow:none;animation:none}
-.note{margin-top:1.1rem;min-height:4.8em;font-weight:500;font-size:1.125rem;line-height:1.4}
+.bar{height:1.1rem;border-radius:999px;background:#F1ECFA;overflow:hidden;margin-top:.9rem}
+.bar span{display:block;height:100%;width:20%;background:var(--grad);border-radius:999px;transition:width .7s cubic-bezier(.2,1.2,.3,1)}
+.big{font:800 3.5rem/1 var(--display);letter-spacing:-.04em}
 
-.pips{display:flex;gap:.5rem;margin-top:1rem}
-.pips b{width:2.25rem;height:2.25rem;border-radius:50%;background:var(--paper);border:2px solid var(--line)}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.box{aspect-ratio:1;border-radius:1.15rem;border:0;background:var(--grad);cursor:pointer;font:800 2.5rem/1 var(--display);color:#fff;box-shadow:0 14px 28px -12px rgba(124,58,237,.7);-webkit-tap-highlight-color:transparent;animation:bob 2.4s ease-in-out infinite}
+.box:nth-child(2){animation-delay:.3s}.box:nth-child(3){animation-delay:.6s}
+@keyframes bob{50%{translate:0 -7px}}
+.box.shake{animation:shake .5s}
+@keyframes shake{0%,100%{rotate:0deg;scale:1}15%{rotate:-10deg}30%{rotate:10deg;scale:1.06}45%{rotate:-8deg}60%{rotate:8deg;scale:1.12}80%{rotate:-4deg}}
+.box.open{animation:boom .55s cubic-bezier(.2,1.6,.4,1),ring .7s ease-out;background:#F1ECFA;color:var(--violet);cursor:default;box-shadow:none}
+@keyframes boom{0%{scale:1.12}35%{scale:1.4}100%{scale:1}}
+@keyframes ring{from{box-shadow:0 0 0 0 rgba(219,39,119,.75),0 0 0 0 rgba(124,58,237,.6)}to{box-shadow:0 0 0 26px rgba(219,39,119,0),0 0 0 52px rgba(124,58,237,0)}}
+.note{margin-top:.9rem;min-height:5.2rem;display:grid;align-items:center;font:500 1.15rem/1.3 var(--display);letter-spacing:-.01em;color:var(--muted)}
+.note.card{padding:.9rem 1.1rem;border-radius:1.1rem;background:linear-gradient(100deg,#F3EBFF,#FFE7F3);color:var(--ink);font-weight:800}
+.note.in{animation:deal .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes deal{from{transform:translateY(-30px) scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+
+.pips{display:flex;gap:.45rem;margin-top:.9rem}
+.pips b{width:2.4rem;height:2.4rem;border-radius:50%;background:#F1ECFA;border:2px solid var(--line)}
 .pips b.on{background:var(--grad);border-color:transparent;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
-.warn{margin-top:1.25rem;font-weight:600;color:#B4231F}
-.warn.ok{color:#0B7A4E}
+.warn{margin-top:1rem;font:800 1.2rem/1.2 var(--display);color:var(--pink);min-height:1.5rem}
+.warn.ok{color:var(--violet)}
+.warn.tick{animation:tick 1s infinite}
+@keyframes tick{50%{scale:1.04}}
 
-.reveal{background:rgba(26,20,51,.93);color:#fff;padding:6rem 0;margin-top:1rem}
-.reveal h2{max-width:14ch}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin:3rem 0}
+.reveal{background:rgba(26,20,51,.94);color:#fff;padding-block:4rem;margin-top:1rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1.75rem 1rem;margin:2.25rem 0 1.5rem}
 .stats dt{color:#B9AFD6;font-size:.9375rem}
-.stats dd{margin:.35rem 0 0;font:800 clamp(2.2rem,5vw,3.75rem)/1 var(--display);letter-spacing:-.04em;background:var(--grad-lt);-webkit-background-clip:text;background-clip:text;color:transparent}
-.reveal p{color:#E4DEF5}
-.reveal .btn{margin-top:1.5rem}
-.reveal .exp{background:#2A2150;max-width:34rem}
-.stance{font:800 clamp(1.6rem,3.6vw,2.6rem)/1.12 var(--display);letter-spacing:-.025em;max-width:22ch;margin-top:4rem;color:#fff}
+.stats dd{margin:.25rem 0 0;font:800 clamp(2.6rem,12vw,3.75rem)/1 var(--display);letter-spacing:-.04em;background:var(--grad-lt);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.stats small{display:block;margin-top:.4rem;color:#B9AFD6;font-size:.875rem}
+.verdict{font:800 1.35rem/1.2 var(--display);letter-spacing:-.02em;color:#fff;min-height:1.6rem}
+.src{font-size:.8125rem;color:#8F86AD;margin-top:.6rem}
+.reveal .btn{margin-top:1.75rem}
+.reveal .exp{background:#2A2150}
+.stance{font:800 clamp(1.7rem,7vw,2.6rem)/1.1 var(--display);letter-spacing:-.025em;max-width:20ch;margin-top:3.5rem;color:#fff}
 
-.plain{padding-block:5rem}
-.plain ul{list-style:none;padding:0;margin:2.5rem 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
-.plain li strong{display:block;font:800 1.35rem/1.2 var(--display);letter-spacing:-.02em;margin-bottom:.5rem}
+.about{padding-block:4rem 1rem;display:grid;gap:2rem}
+.me{position:relative;width:min(100%,22rem);padding:5px;border-radius:2rem;background:var(--grad);box-shadow:0 30px 60px -25px rgba(124,58,237,.6);rotate:-2deg}
+.me img{display:block;width:100%;height:auto;border-radius:calc(2rem - 5px);background:linear-gradient(160deg,#F6F0FF,#FFE9F4)}
+.me figcaption{position:absolute;left:1rem;bottom:1rem;background:var(--ink);color:#fff;padding:.55rem .9rem;border-radius:999px;font:600 .9375rem/1 var(--body)}
+.me figcaption a{text-decoration:none}
+figure{margin:0}
+.does{list-style:none;padding:0;margin:1.75rem 0 0;display:grid;gap:1.1rem}
+.does li{font-size:1.05rem;color:var(--muted)}
+.does strong{display:block;font:800 1.4rem/1.15 var(--display);letter-spacing:-.02em;color:var(--ink)}
 .path{margin:2.5rem 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
-.path li{display:grid;grid-template-columns:9rem 12rem 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.path li{display:grid;grid-template-columns:6.5rem 1fr;gap:.75rem;padding:.8rem 0;border-bottom:1px solid var(--line);font-size:.9875rem}
 .path span:first-child{color:var(--muted)}
-.path span:nth-child(2){font-weight:600}
+.path b{font-weight:600}
 
-.cta{padding-block:5rem 6rem;border-top:1px solid var(--line)}
-.cta .btn{margin-top:2rem;font-size:1.125rem;padding:1.15rem 1.8rem}
-footer{padding-block:2rem;border-top:1px solid var(--line);font-size:.9375rem;color:var(--muted);display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:space-between}
+.cta{padding-block:4rem 5rem}
+.cta .btn{margin-top:1.5rem;min-height:3.75rem;font-size:1.15rem}
+footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem;color:var(--muted);display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between}
 
-.hud{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);width:min(46rem,calc(100% - 1.5rem));background:var(--ink);color:#fff;border-radius:1.1rem;padding:.8rem 1.1rem;display:none;grid-template-columns:auto 1fr auto auto;gap:1.1rem;align-items:center;box-shadow:0 18px 44px -12px rgba(124,58,237,.55);z-index:10;font-size:.875rem;border:1px solid rgba(255,255,255,.22)}
+.hud{position:fixed;left:50%;bottom:calc(.75rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(46rem,calc(100% - 1.25rem));background:var(--ink);color:#fff;border-radius:1.15rem;padding:.7rem .95rem;display:none;grid-template-columns:auto 1fr auto;gap:.9rem;align-items:center;box-shadow:0 18px 44px -12px rgba(124,58,237,.6);z-index:10;font-size:.875rem;border:1px solid rgba(255,255,255,.22)}
 .js .hud{display:grid}
 .hud .k{color:#B9AFD6;display:block;font-size:.75rem;line-height:1.2}
 .hud .v{font:800 1.15rem/1.1 var(--display);font-variant-numeric:tabular-nums}
 .hud button{all:unset;cursor:pointer;display:block}
 .hud .bar{margin-top:.3rem;height:.6rem;background:#3A2F63}
 .hud .bar span{background:var(--grad-lt)}
+.hud .streak{display:none}
 .hud.hit{animation:hit .5s}
-@keyframes hit{30%{transform:translateX(-50%) scale(1.04)}}
+@keyframes hit{30%{transform:translateX(-50%) scale(1.06)}}
 
-@media (max-width:760px){
-  .mech .grid{grid-template-columns:1fr;gap:2rem}
-  .stats{grid-template-columns:1fr 1fr}
-  .plain ul{grid-template-columns:1fr}
-  .path li{grid-template-columns:1fr;gap:.1rem}
-  .hud{gap:.75rem;padding:.7rem .85rem}
-  .hud .streak{display:none}
-  .hero{padding-block:2.5rem 4rem;min-height:0}
-  #gl.on{opacity:.5}
+/* finale overlay */
+#fin{position:fixed;inset:0;z-index:25;pointer-events:none;display:grid;place-items:center;text-align:center}
+#fin::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 0,#FF8FC4 25%,rgba(124,58,237,0) 70%);opacity:0;animation:flash 1.2s .45s ease-out}
+@keyframes flash{0%{opacity:0;scale:.2}15%{opacity:1}100%{opacity:0;scale:2.2}}
+#fin div{position:relative;opacity:0;animation:fin 2.7s .5s cubic-bezier(.2,1.4,.4,1)}
+#fin b{display:block;font:800 clamp(6rem,34vw,15rem)/.9 var(--display);letter-spacing:-.05em;color:#fff;text-shadow:0 10px 60px rgba(219,39,119,.9)}
+#fin span{display:block;font:800 1.5rem/1 var(--display);color:#fff;margin-top:.5rem}
+@keyframes fin{0%{opacity:0;scale:.2;rotate:-8deg}18%{opacity:1;scale:1.08;rotate:2deg}28%{scale:1;rotate:0deg}80%{opacity:1;scale:1}100%{opacity:0;scale:1.25}}
+
+@media (min-width:761px){
+  .wrap{padding-inline:1.5rem}
+  h1{font-size:clamp(4rem,9.5vw,7.5rem);max-width:11ch}
+  h2{font-size:clamp(2.4rem,5vw,3.6rem)}
+  .lede{font-size:1.3rem}
+  .top{padding-block:1.5rem}
+  .hero{min-height:calc(100vh - 11rem);padding-block:3.5rem 3rem}
+  .hero .go{margin-top:2.5rem}
+  .mech{padding-block:5rem}
+  .mech .wrap{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+  .mech .play{margin-top:0}
+  .widget{padding:1.75rem}
+  .btn.wide{width:auto}
+  .reveal{padding-block:6rem}
+  .stats{grid-template-columns:repeat(4,1fr);gap:1.5rem;margin:3rem 0 2rem}
+  .about{grid-template-columns:22rem 1fr;gap:4rem;align-items:center;padding-block:6rem 2rem}
+  .path li{grid-template-columns:9rem 12rem 1fr;gap:1rem;padding:1rem 0}
+  .cta{padding-block:5rem 6rem}
+  .hud{grid-template-columns:auto 1fr auto auto;gap:1.1rem;padding:.8rem 1.1rem}
+  .hud .streak{display:block}
 }
+@media (max-width:760px){ .path li span:last-child{grid-column:2;color:var(--muted)} }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
+  #fin div{opacity:1}
 }
 </style>
 <script>document.documentElement.className='js'</script>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<canvas id="fx" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <header class="wrap top">
   <a class="logo" href="/" aria-label="noclip home">noclip<i>.</i></a>
@@ -145,69 +192,70 @@ footer{padding-block:2rem;border-top:1px solid var(--line);font-size:.9375rem;co
 <main>
 <section class="wrap hero" data-streak>
   <h1>This page is trying to keep you here<span class="gt">.</span></h1>
-  <p class="lede">Four retention mechanics are running on you right now. They are the same ones behind the apps you open every day. Spot them as you read, or scroll to the end and I'll show you what they did.</p>
-  <p class="who muted">Martin Lond, product lead for retention and gamification. Tallinn.</p>
+  <p class="lede">Four retention mechanics are running on you right now. Find all four.</p>
+  <p class="who muted">Martin Lond, product lead for retention and gamification.</p>
+  <a class="btn go" href="#m1">Start</a>
 </section>
 
-<section class="mech" data-streak>
-  <div class="wrap grid">
+<section class="mech" id="m1" data-streak>
+  <div class="wrap">
     <div>
       <h2>You started at 20%.</h2>
-      <p>Look at the bar at the bottom of your screen. It was a fifth full before you had done anything at all.</p>
+      <p>You hadn't done anything yet.</p>
     </div>
-    <div>
+    <div class="play">
       <div class="widget">
         <div class="big"><span data-pct>20</span>%</div>
         <div class="bar"><span data-fill></span></div>
-        <button class="btn small" data-find="head">Why was I already at 20%?</button>
+        <button class="btn wide" data-find="head">Why 20%?</button>
       </div>
       <div class="exp" id="exp-head">
-        <strong>Mechanic 1: the head start</strong>
-        <p>People finish what they feel they have already begun. A bar that starts partly full gets completed more often than one that starts at zero. It is fair when the head start reflects something real, and a cheap trick when it doesn't.</p>
+        <div class="n">1/4</div>
+        <div><strong>The head start</strong><span>People finish what they've already started.</span></div>
       </div>
     </div>
   </div>
 </section>
 
 <section class="mech" data-streak>
-  <div class="wrap grid">
+  <div class="wrap">
     <div>
       <h2>Three boxes. Open one.</h2>
-      <p>Each holds a note from product work. You can't see which one you'll get.</p>
+      <p>You can't see what's inside.</p>
     </div>
-    <div>
+    <div class="play">
       <div class="widget">
         <div class="boxes">
           <button class="box" aria-label="Open box 1">?</button>
           <button class="box" aria-label="Open box 2">?</button>
           <button class="box" aria-label="Open box 3">?</button>
         </div>
-        <p class="note" data-note aria-live="polite"></p>
+        <p class="note" data-note aria-live="polite">Tap a box.</p>
       </div>
       <div class="exp" id="exp-box">
-        <strong>Mechanic 2: the mystery box</strong>
-        <p>You didn't know what was inside, so you opened it. Unpredictable rewards pull harder than predictable ones. The catch is that the contents have to be worth it, or people learn the box is empty and stop opening.</p>
+        <div class="n">2/4</div>
+        <div><strong>The mystery box</strong><span>Nobody can leave a closed box alone.</span></div>
       </div>
     </div>
   </div>
 </section>
 
 <section class="mech" data-streak id="streak">
-  <div class="wrap grid">
+  <div class="wrap">
     <div>
       <h2>You're on a streak.</h2>
-      <p>One point for every section you've reached. You didn't ask for it, and until a moment ago you didn't know you had it.</p>
+      <p>You never asked for one.</p>
     </div>
-    <div>
+    <div class="play">
       <div class="widget">
         <div class="big"><span data-streakn>0</span> in a row</div>
         <div class="pips" data-pips><b></b><b></b><b></b><b></b><b></b></div>
         <p class="warn" data-warn aria-live="polite"></p>
-        <button class="btn small" data-keep hidden>Keep my streak</button>
+        <button class="btn wide" data-keep hidden>Keep my streak</button>
       </div>
       <div class="exp" id="exp-streak">
-        <strong>Mechanic 3: the streak</strong>
-        <p data-streakexp>Losing a streak hurts more than earning one feels good, so people act to protect it. Nothing here was ever going to reset. A good streak has a grace day and rewards the habit. A bad one just punishes a missed Tuesday.</p>
+        <div class="n">3/4</div>
+        <div><strong>The streak</strong><span>Losing it hurts more than earning it felt good.</span></div>
       </div>
     </div>
   </div>
@@ -215,47 +263,52 @@ footer{padding-block:2rem;border-top:1px solid var(--line);font-size:.9375rem;co
 
 <section class="reveal" data-streak>
   <div class="wrap">
-    <h2>Here is what it did to you.</h2>
+    <h2>Here's what it did to you.</h2>
     <dl class="stats">
-      <div><dt>Time on this page</dt><dd data-time>0:00</dd></div>
-      <div><dt>Scrolled</dt><dd><span data-scroll>0</span>%</dd></div>
+      <div><dt>Time on this page</dt><dd data-time>0:00</dd><small>Typical page: 0:54</small></div>
+      <div><dt>Scrolled</dt><dd><span data-scroll>0</span>%</dd><small>Typical page: <span data-bscroll>50</span>%</small></div>
       <div><dt>Boxes opened</dt><dd data-boxes>0</dd></div>
-      <div><dt>Mechanics found</dt><dd><span data-found>0</span> of 4</dd></div>
+      <div><dt>Mechanics found</dt><dd><span data-found>0</span>/4</dd></div>
     </dl>
-    <p>Counted in your browser. Nothing was stored or sent anywhere.</p>
-    <button class="btn" data-find="gap" data-last>Show me the last one</button>
+    <p class="verdict" data-verdict aria-live="polite"></p>
+    <p class="src">Typical figures: <a href="https://contentsquare.com/guides/digital-experience-benchmark/engagement/">Contentsquare Digital Experience Benchmark</a>. Yours are counted in your browser and sent nowhere.</p>
+    <button class="btn wide" data-find="gap" data-last>Find the last one</button>
     <div class="exp" id="exp-gap">
-      <strong>Mechanic 4: the open loop</strong>
-      <p>A counter that says "3 of 4" is hard to leave alone. The closer people get to a goal, the harder they push to finish it. That counter has followed you down the whole page.</p>
+      <div class="n">4/4</div>
+      <div><strong>The open loop</strong><span>"3 of 4" is impossible to walk away from.</span></div>
     </div>
-    <p class="stance">Every one of these was a decision. They can respect the people using a product or exploit them. I build the first kind, and I measure whether it worked.</p>
+    <p class="stance">Every one of these was a design decision. I make them for product teams, then measure if they worked.</p>
   </div>
 </section>
 
-<section class="wrap plain">
-  <h2>What I do for product teams.</h2>
-  <ul>
-    <li><strong>Retention and engagement</strong>Streaks, rewards and progress systems designed around what users came to do, with stop rules agreed before launch.</li>
-    <li><strong>Onboarding and activation</strong>The first session, cut down to the one journey that brings people back for a second.</li>
-    <li><strong>Analytics you can decide on</strong>A tracking plan and shared metrics, so product and finance read the same numbers.</li>
-  </ul>
+<section class="wrap about">
+  <figure class="me">
+    <img src="/martin.webp" width="720" height="900" alt="Martin Lond" loading="lazy" decoding="async">
+    <figcaption><a href="https://www.linkedin.com/in/martinlond/">Martin Lond on LinkedIn</a></figcaption>
+  </figure>
+  <div>
+    <h2>What I do for product teams.</h2>
+    <ul class="does">
+      <li><strong>Retention loops</strong>Streaks, rewards and progress that bring people back.</li>
+      <li><strong>Onboarding</strong>A first session people actually finish.</li>
+      <li><strong>Analytics</strong>Numbers product and finance both trust.</li>
+    </ul>
+  </div>
 </section>
 
-<section class="wrap plain" style="padding-top:0">
-  <h2>In digital product since 2014.</h2>
-  <p class="lede">noclip is me. You work with the person who writes the specs and reads the data.</p>
+<section class="wrap">
   <ol class="path">
-    <li><span>2014 to 2018</span><span>Kaubamaja</span><span>E-commerce development and management</span></li>
-    <li><span>2018 to 2022</span><span>Finestmedia</span><span>Head of Commerce, digital transformation</span></li>
-    <li><span>2020 to 2025</span><span>Scorestars</span><span>Co-founder and Chief Product Officer. A white-label fantasy sports platform for European basketball.</span></li>
-    <li><span>2025 to now</span><span>noclip</span><span>Product lead for retention and gamification</span></li>
+    <li><span>2014 to 2018</span><b>Kaubamaja</b><span>E-commerce development and management</span></li>
+    <li><span>2018 to 2022</span><b>Finestmedia</b><span>Head of Commerce</span></li>
+    <li><span>2020 to 2025</span><b>Scorestars</b><span>Co-founder and CPO, fantasy sports for European basketball</span></li>
+    <li><span>2025 to now</span><b>noclip</b><span>Retention and gamification product lead</span></li>
   </ol>
 </section>
 
 <section class="wrap cta">
   <h2>Let's look at your product.</h2>
-  <p class="lede">Thirty minutes to see where it's stuck and whether I'm the right person to help.</p>
-  <a class="btn" href="https://calendar.app.google/ihQAhwM84C95bbco7">Book a 30-minute call</a>
+  <p class="lede">Thirty minutes. I'll tell you where it leaks.</p>
+  <a class="btn wide" href="https://calendar.app.google/ihQAhwM84C95bbco7">Book a 30-minute call</a>
 </section>
 </main>
 
@@ -271,8 +324,10 @@ footer{padding-block:2rem;border-top:1px solid var(--line);font-size:.9375rem;co
     <div class="bar"><span data-fill></span></div>
   </button>
   <div class="streak"><span class="k">Streak</span><span class="v" data-streakn>0</span></div>
-  <div><span class="k">Found</span><span class="v"><span data-found>0</span> of 4</span></div>
+  <div><span class="k">Found</span><span class="v"><span data-found>0</span>/4</span></div>
 </aside>
+
+<div id="fin" hidden aria-hidden="true"><div><b>4/4</b><span>All four found</span></div></div>
 
 <script>
 (function(){
@@ -280,10 +335,32 @@ footer{padding-block:2rem;border-top:1px solid var(--line);font-size:.9375rem;co
   var set=function(s,v){$(s).forEach(function(e){e.textContent=v})};
   var found={},nFound=0,boxes=0,streak=0,secs=0,maxScroll=0;
   var hud=document.querySelector('.hud');
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var BENCH_TIME=54,BENCH_SCROLL=innerWidth<=760?45:50; // Contentsquare benchmark figures
+  set('[data-bscroll]',BENCH_SCROLL);
+  function buzz(p){if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 
   $('.exp').forEach(function(e){e.hidden=true});
 
-  function find(id){
+  // confetti
+  var fx=document.getElementById('fx'),cx=fx.getContext('2d'),bits=[],raf=0;
+  function burstAt(x,y,n){
+    if(still)return;
+    fx.width=innerWidth;fx.height=innerHeight;
+    for(var i=0;i<n;i++){var a=Math.random()*6.283,v=4+Math.random()*11;
+      bits.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6,s:5+Math.random()*8,l:1,c:['#7C3AED','#DB2777','#C4A5FF','#FF8FC4','#FFFFFF'][i%5],r:Math.random()*6})}
+    if(!raf)raf=requestAnimationFrame(tick);
+  }
+  function burst(el,n){var r=el.getBoundingClientRect();burstAt(r.left+r.width/2,Math.min(Math.max(r.top+r.height/2,80),innerHeight-80),n||70)}
+  function tick(){
+    cx.clearRect(0,0,fx.width,fx.height);
+    bits=bits.filter(function(b){return b.l>0});
+    bits.forEach(function(b){b.x+=b.vx;b.y+=b.vy;b.vy+=.35;b.vx*=.98;b.l-=.014;b.r+=.2;
+      cx.save();cx.globalAlpha=Math.max(b.l,0);cx.translate(b.x,b.y);cx.rotate(b.r);cx.fillStyle=b.c;cx.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6);cx.restore()});
+    raf=bits.length?requestAnimationFrame(tick):0;
+  }
+
+  function find(id,from){
     if(found[id])return;
     found[id]=1;nFound++;
     var e=document.getElementById('exp-'+id);
@@ -292,36 +369,30 @@ footer{padding-block:2rem;border-top:1px solid var(--line);font-size:.9375rem;co
     set('[data-pct]',pct);set('[data-found]',nFound);
     $('[data-fill]').forEach(function(b){b.style.width=pct+'%'});
     hud.classList.remove('hit');void hud.offsetWidth;hud.classList.add('hit');
-    dispatchEvent(new CustomEvent('noclip:found',{detail:nFound}));burst(e);
+    dispatchEvent(new CustomEvent('noclip:found',{detail:nFound}));
+    if(id==='gap')finale();else{burst(from||e);buzz(25)}
     lastLabel();
   }
-  var fx=document.getElementById('fx'),cx=fx.getContext('2d'),bits=[],raf=0;
-  function burst(el){
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=Math.min(Math.max(r.top,80),innerHeight-80);
-    fx.width=innerWidth;fx.height=innerHeight;
-    for(var i=0;i<70;i++){var a=Math.random()*6.283,v=4+Math.random()*9;
-      bits.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,s:4+Math.random()*7,l:1,c:['#7C3AED','#DB2777','#C4A5FF','#FF8FC4'][i%4],r:Math.random()*6})}
-    if(!raf)raf=requestAnimationFrame(tick);
-  }
-  function tick(){
-    cx.clearRect(0,0,fx.width,fx.height);
-    bits=bits.filter(function(b){return b.l>0});
-    bits.forEach(function(b){b.x+=b.vx;b.y+=b.vy;b.vy+=.35;b.vx*=.98;b.l-=.016;b.r+=.2;
-      cx.save();cx.globalAlpha=Math.max(b.l,0);cx.translate(b.x,b.y);cx.rotate(b.r);cx.fillStyle=b.c;cx.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6);cx.restore()});
-    raf=bits.length?requestAnimationFrame(tick):0;
+  function finale(){
+    var f=document.getElementById('fin');f.hidden=false;
+    dispatchEvent(new CustomEvent('noclip:finale'));
+    buzz([30,60,30,60,160]);
+    setTimeout(function(){burstAt(innerWidth/2,innerHeight/2,160)},500);
+    setTimeout(function(){burstAt(innerWidth*.2,innerHeight*.35,90);burstAt(innerWidth*.8,innerHeight*.35,90)},850);
+    setTimeout(function(){f.hidden=true},3400);
   }
   function lastLabel(){
     var b=document.querySelector('[data-last]');
     if(found.gap){b.hidden=true;return}
-    b.textContent=nFound===3?'Find the last one':'Show me the open loop';
+    b.textContent=nFound===3?'Find the last one':'Show me the hidden one';
   }
-  $('[data-find]').forEach(function(b){b.addEventListener('click',function(){find(b.dataset.find)})});
+  $('[data-find]').forEach(function(b){b.addEventListener('click',function(){find(b.dataset.find,b)})});
 
   // time on page, counted only while the tab is visible
   setInterval(function(){
     if(document.hidden)return;
     secs++;set('[data-time]',Math.floor(secs/60)+':'+('0'+secs%60).slice(-2));
+    if(secs>BENCH_TIME)set('[data-verdict]',"You've stayed "+(secs/BENCH_TIME).toFixed(1)+'x longer than a typical page visit.');
   },1000);
 
   addEventListener('scroll',function(){
@@ -331,27 +402,33 @@ footer{padding-block:2rem;border-top:1px solid var(--line);font-size:.9375rem;co
 
   // mystery boxes
   var notes=[
-    'A login is not activity. Measure the thing people came to do.',
-    'Leaderboards make most users feel they lost. Rank people against their own last week.',
-    'Every reward needs a stop rule before launch, not after the budget is gone.',
-    'A streak with no grace day ends the habit on one bad Tuesday.',
-    'Ship the tracking plan with the feature. Events added later never match.',
-    'Cut the first version to one journey a real user can finish.',
-    'If product and finance read different numbers, fix that before any experiment.',
-    'A step nobody skips is either essential or mandatory. Check which.'
+    'A login is not activity.',
+    'Leaderboards make most users feel they lost.',
+    'Every reward needs a stop rule before launch.',
+    'A streak with no grace day dies on one bad Tuesday.',
+    'Ship the tracking plan with the feature.',
+    'Cut the first version to one journey.',
+    'A step nobody skips is essential or mandatory. Check which.'
   ].sort(function(){return Math.random()-.5});
+  var note=document.querySelector('[data-note]');
   $('.box').forEach(function(b){b.addEventListener('click',function(){
-    b.disabled=true;b.textContent='\u2713';
-    document.querySelector('[data-note]').textContent=notes[boxes];
-    boxes++;set('[data-boxes]',boxes);find('box');
+    if(b.disabled||b.classList.contains('shake'))return;
+    b.classList.add('shake');buzz(15);
+    setTimeout(function(){
+      b.classList.remove('shake');b.classList.add('open');b.disabled=true;b.textContent='✓';
+      burst(b,90);buzz([20,40,60]);
+      note.textContent=notes[boxes];note.classList.add('card');
+      note.classList.remove('in');void note.offsetWidth;note.classList.add('in');
+      boxes++;set('[data-boxes]',boxes);find('box',b);
+    },still?0:480);
   })});
 
   // streak: one point per section reached, plus a reset threat that never fires
   var pips=$('[data-pips] b'),warn=document.querySelector('[data-warn]'),keep=document.querySelector('[data-keep]'),timer,armed=false;
   function endThreat(kept){
-    clearInterval(timer);keep.hidden=true;warn.classList.add('ok');
-    warn.textContent=kept?'Kept. You just protected something that did not exist a minute ago.':'It did not reset. Nothing here punishes you.';
-    find('streak');
+    clearInterval(timer);keep.hidden=true;warn.classList.remove('tick');warn.classList.add('ok');
+    warn.textContent=kept?'Kept. It never existed.':'It never resets. You still flinched.';
+    find('streak',warn);
   }
   keep.addEventListener('click',function(){endThreat(true)});
   if('IntersectionObserver' in window){
@@ -359,15 +436,15 @@ footer{padding-block:2rem;border-top:1px solid var(--line);font-size:.9375rem;co
       if(!e.isIntersecting)return;
       io.unobserve(e.target);streak++;set('[data-streakn]',streak);
       if(pips[streak-1])pips[streak-1].classList.add('on');
-    })},{threshold:.25});
+    })},{threshold:.2});
     $('[data-streak]').forEach(function(s){io.observe(s)});
     var io2=new IntersectionObserver(function(es){
       if(!es[0].isIntersecting||armed)return;
-      armed=true;var t=9;keep.hidden=false;
-      warn.textContent='Your streak resets in '+t+' seconds.';
+      armed=true;var t=9;keep.hidden=false;warn.classList.add('tick');
+      warn.textContent='Streak resets in '+t+'s';
       timer=setInterval(function(){
         t--;if(t<=0){endThreat(false);return}
-        warn.textContent='Your streak resets in '+t+' second'+(t===1?'':'s')+'.';
+        warn.textContent='Streak resets in '+t+'s';buzz(8);
       },1000);
     },{threshold:.6});
     io2.observe(document.querySelector('#streak .widget'));
