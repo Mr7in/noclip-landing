@@ -93,10 +93,17 @@ p{margin:0;max-width:32rem}
 .note.in{animation:deal .55s cubic-bezier(.2,1.5,.4,1)}
 @keyframes deal{from{transform:translateY(-30px) scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 
-.game canvas{display:block;width:100%;height:300px;border-radius:1rem;background:linear-gradient(180deg,#1A1433,#2A2150);touch-action:pan-y;cursor:none}
-.gbar{display:flex;justify-content:space-between;align-items:baseline;margin-top:.9rem}
-.gbar b{font:800 2.4rem/1 var(--display);letter-spacing:-.03em}
-.gbar>span{color:var(--muted);font-weight:500}
+.scratch{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;padding:.5rem;border-radius:1.2rem;background:linear-gradient(180deg,#1A1433,#2A2150)}
+.cell{aspect-ratio:1;display:grid;place-items:center;border-radius:.8rem;background:#fff;font-size:clamp(2rem,11vw,3rem);line-height:1}
+.cell.rev{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.cell.win{background:var(--grad);box-shadow:0 0 26px rgba(219,39,119,.85);animation:winp .7s ease-in-out infinite alternate}
+@keyframes winp{to{scale:1.09}}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:1.2rem;touch-action:none;cursor:crosshair;transition:opacity .6s}
+.scratch canvas.gone{opacity:0;pointer-events:none}
+.hint{margin-top:.9rem;font:500 1.05rem/1.3 var(--display);color:var(--muted);text-align:center}
+.prize{margin-top:.9rem;padding:1rem 1.1rem;border-radius:1.1rem;background:var(--grad);color:#fff;font:800 1.35rem/1.2 var(--display);animation:deal .55s cubic-bezier(.2,1.5,.4,1)}
+.prize small{display:block;font:500 .95rem/1.35 var(--body);opacity:.92;margin-top:.3rem}
+.pips b.shield{display:grid;place-items:center;font-size:1.15rem;font-style:normal}
 .skip{all:unset;cursor:pointer;display:block;margin:.9rem auto 0;padding:.4rem;color:var(--muted);font-size:.9375rem;text-decoration:underline}
 .reveal.locked .lockable{filter:blur(14px);pointer-events:none;user-select:none}
 .lockmsg{display:none;font:800 1.35rem/1.2 var(--display);margin-top:1.5rem;color:#FF8FC4}
@@ -272,15 +279,16 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
 <section class="mech" id="game">
   <div class="wrap">
     <div>
-      <h2>Catch 15 to unlock your results.</h2>
-      <p>Move your finger or your mouse.</p>
+      <h2>Scratch and win.</h2>
+      <p>Match three to protect your streak.</p>
     </div>
     <div class="play">
-      <div class="widget game">
-        <canvas id="gm" aria-label="Catching game"></canvas>
-        <div class="gbar"><b><span data-gs>0</span>/15</b><span data-gt></span></div>
-        <button class="btn wide" data-gplay>Play</button>
-        <button class="skip" data-gskip>Skip the game</button>
+      <div class="widget">
+        <div class="scratch" data-sc><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><canvas aria-label="Scratch card"></canvas></div>
+        <p class="hint" data-sh>Scratch with your finger or mouse.</p>
+        <button class="btn wide" data-claim hidden>Claim your Grace Day</button>
+        <div class="prize" data-prize hidden>Grace Day added to your streak<small>Miss a day and it survives. Everyone wins this card: a free win buys the next visit.</small></div>
+        <button class="skip" data-gskip>Skip</button>
       </div>
     </div>
   </div>
@@ -289,7 +297,7 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
 <section class="reveal" data-streak>
   <div class="wrap">
     <h2>Here's what it did to you.</h2>
-    <p class="lockmsg">Locked. Catch 15 first.</p>
+    <p class="lockmsg">Locked. Scratch the card first.</p>
     <div class="lockable">
     <dl class="stats">
       <div><dt>Time on this page</dt><dd data-time>0:00</dd><small>Typical page: 0:54</small></div>
@@ -477,53 +485,59 @@ footer{padding-block:1.75rem;border-top:1px solid var(--line);font-size:.9375rem
     },{threshold:.6});
     io2.observe(document.querySelector('#streak .widget'));
   }
-  // catching game: gates the results, played with pointer x
+  // scratch card: always a winner, the prize is a Grace Day for the streak, claiming unlocks the results
   (function(){
-    var cv=document.getElementById('gm'),g=cv.getContext('2d'),rev=document.querySelector('.reveal');
-    var play=document.querySelector('[data-gplay]'),skip=document.querySelector('[data-gskip]');
-    var W,H,dpr,px,items=[],score=0,run=false,t0=0,lastT=0,spawn=0,best=0,GOAL=15,unlocked=false;
+    var card=document.querySelector('[data-sc]'),cv=card.querySelector('canvas'),g=cv.getContext('2d');
+    var cells=$('.cell'),rev=document.querySelector('.reveal'),claim=document.querySelector('[data-claim]');
+    var skip=document.querySelector('[data-gskip]'),hint=document.querySelector('[data-sh]'),prize=document.querySelector('[data-prize]');
+    var SH='🛡️',others=['⭐','💎','🔥','⭐','💎','🔥'].sort(function(){return Math.random()-.5});
+    var idx=[0,1,2,3,4,5,6,7,8].sort(function(){return Math.random()-.5}),win=idx.slice(0,3),open={},won=false,unlocked=false,dpr,lastCheck=0;
+    cells.forEach(function(c,i){c.textContent=win.indexOf(i)>=0?SH:others.pop()});
     rev.classList.add('locked');
-    function fit(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);if(px==null)px=W/2}
+    function paint(){
+      dpr=Math.min(devicePixelRatio||1,2);var W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+      var gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#7C3AED');gr.addColorStop(1,'#DB2777');g.fillStyle=gr;g.fillRect(0,0,W,H);
+      g.fillStyle='rgba(255,255,255,.16)';for(var i=0;i<140;i++){g.beginPath();g.arc(Math.random()*W,Math.random()*H,Math.random()*2.2,0,6.283);g.fill()}
+      g.fillStyle='rgba(255,255,255,.9)';g.font='800 '+Math.round(W/9)+'px "Bricolage Grotesque",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SCRATCH',W/2,H/2);
+      g.globalCompositeOperation='destination-out';
+    }
+    function rect(c){var a=cv.getBoundingClientRect(),b=c.getBoundingClientRect();return{x:b.left-a.left,y:b.top-a.top,w:b.width,h:b.height}}
+    function check(){
+      cells.forEach(function(c,i){
+        if(open[i])return;var r=rect(c);
+        var d=g.getImageData(r.x*dpr,r.y*dpr,r.w*dpr,r.h*dpr).data,clear=0,n=0;
+        for(var k=3;k<d.length;k+=64){n++;if(d[k]<40)clear++}
+        if(clear/n>.42){open[i]=1;g.clearRect(r.x-3,r.y-3,r.w+6,r.h+6);c.classList.add('rev');buzz(12);
+          if(win.indexOf(i)>=0)burst(c,18)}
+      });
+      if(!won&&win.every(function(i){return open[i]})){
+        won=true;cv.classList.add('gone');win.forEach(function(i){cells[i].classList.add('win')});
+        hint.textContent='Three shields. You won a Grace Day.';claim.hidden=false;skip.hidden=true;
+        burst(card,120);buzz([30,60,120]);dispatchEvent(new CustomEvent('noclip:found',{detail:nFound}));
+      }
+    }
+    var lx=null,ly=null;
+    function scratch(e){
+      if(won)return;var a=cv.getBoundingClientRect(),x=e.clientX-a.left,y=e.clientY-a.top;
+      g.lineWidth=46;g.lineCap='round';g.beginPath();g.moveTo(lx==null?x:lx,ly==null?y:ly);g.lineTo(x+.01,y);g.stroke();lx=x;ly=y;
+      var now=Date.now();if(now-lastCheck>180){lastCheck=now;check()}
+    }
+    cv.addEventListener('pointerdown',function(e){lx=ly=null;scratch(e)});
+    cv.addEventListener('pointermove',scratch);
+    cv.addEventListener('pointerleave',function(){lx=ly=null});
+    cv.addEventListener('pointerup',function(){lx=ly=null;check()});
     function unlock(){if(unlocked)return;unlocked=true;rev.classList.remove('locked');skip.hidden=true}
-    function move(e){var r=cv.getBoundingClientRect();px=Math.max(42,Math.min(W-42,e.clientX-r.left))}
-    addEventListener('pointermove',function(e){if(run)move(e)},{passive:true});
-    cv.addEventListener('pointerdown',move);
-    function draw(){
-      g.clearRect(0,0,W,H);
-      items.forEach(function(o){
-        var gr=g.createRadialGradient(o.x-3,o.y-3,1,o.x,o.y,o.r);
-        gr.addColorStop(0,o.gold?'#fff':'#FF8FC4');gr.addColorStop(1,o.gold?'#FFD86B':'#7C3AED');
-        g.shadowColor=o.gold?'#FFD86B':'#DB2777';g.shadowBlur=16;g.fillStyle=gr;g.beginPath();g.arc(o.x,o.y,o.r,0,6.283);g.fill()});
-      g.shadowBlur=22;g.shadowColor='#DB2777';
-      var pg=g.createLinearGradient(px-42,0,px+42,0);pg.addColorStop(0,'#7C3AED');pg.addColorStop(1,'#DB2777');
-      g.fillStyle=pg;g.beginPath();g.roundRect(px-42,H-30,84,16,8);g.fill();g.shadowBlur=0;
-    }
-    function loop(ms){
-      if(!run)return;
-      var dt=Math.min((ms-lastT)/1000,.05);lastT=ms;spawn-=dt;
-      if(spawn<=0){spawn=Math.max(.32,.62-score*.02);var gold=Math.random()<.15;
-        items.push({x:20+Math.random()*(W-40),y:-14,r:gold?13:10,vy:150+score*9+Math.random()*50,gold:gold})}
-      items=items.filter(function(o){
-        o.y+=o.vy*dt;
-        if(o.y+o.r>=H-30&&o.y<H-8&&Math.abs(o.x-px)<42+o.r){
-          score=Math.min(GOAL,score+(o.gold?3:1));set('[data-gs]',score);buzz(o.gold?[15,30,15]:10);
-          var r=cv.getBoundingClientRect();burstAt(r.left+o.x,r.top+o.y,o.gold?28:10);return false}
-        return o.y<H+20});
-      set('[data-gt]',((ms-t0)/1000).toFixed(1)+'s');
-      draw();
-      if(score>=GOAL){run=false;items=[];draw();
-        var secsG=(ms-t0)/1000;if(!best||secsG<best)best=secsG;
-        set('[data-gt]','Done in '+secsG.toFixed(1)+'s');play.hidden=false;play.textContent='Play again, beat '+best.toFixed(1)+'s';
-        burst(cv,140);buzz([30,60,120]);unlock();return}
-      requestAnimationFrame(loop);
-    }
-    play.addEventListener('click',function(){
-      fit();score=0;items=[];spawn=0;set('[data-gs]',0);play.hidden=true;run=true;
-      requestAnimationFrame(function(ms){t0=lastT=ms;loop(ms)});
+    claim.addEventListener('click',function(){
+      claim.hidden=true;prize.hidden=false;hint.hidden=true;unlock();
+      var sp=document.createElement('b');sp.className='on shield';sp.textContent=SH;document.querySelector('[data-pips]').appendChild(sp);
+      set('[data-streakn]',streak+' +'+SH);
+      burstAt(innerWidth/2,innerHeight/2,160);burst(prize,90);buzz([30,60,30,60,160]);
+      dispatchEvent(new CustomEvent('noclip:found',{detail:nFound}));
     });
     skip.addEventListener('click',unlock);
-    addEventListener('resize',function(){fit();draw()});
-    fit();draw();
+    var rz;addEventListener('resize',function(){if(won||Object.keys(open).length)return;clearTimeout(rz);rz=setTimeout(paint,150)});
+    paint();
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!Object.keys(open).length)paint()});
   })();
   lastLabel();
 })();
