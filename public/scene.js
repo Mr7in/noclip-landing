@@ -34,7 +34,7 @@ float snoise(vec3 v){
   return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
 }`;
 
-const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.22 }, uKick: { value: 0 } };
+const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.22 }, uKick: { value: 0 }, uC1: { value: new THREE.Color('#7C3AED') }, uC2: { value: new THREE.Color('#DB2777') }, uC3: { value: new THREE.Color('#FF9ED1') } };
 const orb = new THREE.Mesh(
   new THREE.IcosahedronGeometry(1.25, 96),
   new THREE.ShaderMaterial({
@@ -50,9 +50,10 @@ const orb = new THREE.Mesh(
         gl_Position=projectionMatrix*vec4(vP,1.0);
       }`,
     fragmentShader: `
+      uniform vec3 uC1;uniform vec3 uC2;uniform vec3 uC3;
       varying vec3 vN;varying float vD;varying vec3 vP;
       void main(){
-        vec3 violet=vec3(0.486,0.227,0.929);vec3 pink=vec3(0.859,0.153,0.467);vec3 hot=vec3(1.0,0.62,0.82);
+        vec3 violet=uC1;vec3 pink=uC2;vec3 hot=uC3;
         float t=smoothstep(-0.9,0.9,vN.x*0.7+vN.y*0.5+vD*0.55);
         vec3 c=mix(violet,pink,t);
         float f=pow(1.0-max(dot(normalize(-vP),normalize(vN)),0.0),2.4);
@@ -160,6 +161,19 @@ function frame(ms) {
   uniforms.uTime.value = t * (fin >= 0 ? 2.5 : 1); uniforms.uAmp.value = amp; uniforms.uKick.value = kick;
   renderer.render(scene, camera);
 }
+
 if (still) { frame(0); addEventListener('scroll', () => frame(0), { passive: true }); }
 else renderer.setAnimationLoop(ms => { if (!document.hidden) frame(ms); });
 canvas.classList.add('on');
+
+// theme change: recolour the orb, its particles and the finale burst
+addEventListener('noclip:theme', e => {
+  const [c1, c2, c3] = e.detail;
+  uniforms.uC1.value.set(c1); uniforms.uC2.value.set(c2); uniforms.uC3.value.set(c3);
+  const A = new THREE.Color(c1), B = new THREE.Color(c2), W = new THREE.Color('#ffffff'), k = new THREE.Color();
+  for (let i = 0; i < N; i++) { k.copy(A).lerp(B, Math.random()); col.set([k.r, k.g, k.b], i * 3); }
+  pg.attributes.color.needsUpdate = true;
+  for (let i = 0; i < BN; i++) { k.copy(A).lerp(B, Math.random()).lerp(W, Math.random() * 0.5); bcol.set([k.r, k.g, k.b], i * 3); }
+  bg.attributes.color.needsUpdate = true;
+  kick = 1; if (still) frame(0);
+});
