@@ -84,6 +84,13 @@ p{margin:0;max-width:32rem}
 .bar span{display:block;height:100%;width:20%;background:var(--grad);border-radius:999px;transition:width .7s cubic-bezier(.2,1.2,.3,1)}
 .big{font:800 3.5rem/1 var(--display);letter-spacing:-.04em}
 
+.loot{display:none;width:100%;height:310px;cursor:pointer;touch-action:manipulation;border-radius:1rem;background:radial-gradient(ellipse at 50% 78%,rgba(var(--g1),.2),transparent 62%);-webkit-tap-highlight-color:transparent}
+.loot{outline:none}
+.loot:focus-visible{box-shadow:inset 0 0 0 3px var(--violet)}
+.loot-on .loot{display:block}
+.loot-on .boxes{display:none}
+.loot-on .note.in{animation:fly .75s cubic-bezier(.2,1.4,.4,1)}
+@keyframes fly{0%{transform:translateY(-190px) scale(.12) rotate(-14deg);opacity:0}55%{opacity:1}100%{transform:none;opacity:1}}
 .boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
 .box{aspect-ratio:1;border-radius:1.15rem;border:0;background:var(--grad);cursor:pointer;font:800 2.5rem/1 var(--display);color:var(--on);box-shadow:0 14px 28px -12px rgba(var(--g1),.7);-webkit-tap-highlight-color:transparent;animation:bob 2.4s ease-in-out infinite}
 .box:nth-child(2){animation-delay:.3s}.box:nth-child(3){animation-delay:.6s}
@@ -281,12 +288,13 @@ html[data-theme=mint]{--violet:#34D399;--pink:#BEF264;--lt1:#9BEBC8;--lt2:#DDF7A
     </div>
     <div class="play">
       <div class="widget">
+        <canvas class="loot" id="loot" tabindex="0" role="button" aria-label="Open the loot box"></canvas>
         <div class="boxes">
           <button class="box" aria-label="Open box 1">?</button>
           <button class="box" aria-label="Open box 2">?</button>
           <button class="box" aria-label="Open box 3">?</button>
         </div>
-        <p class="note" data-note aria-live="polite">Tap a box.</p>
+        <p class="note" data-note aria-live="polite">Tap the box.</p>
       </div>
       <div class="exp" id="exp-box">
         <div class="n">2/4</div>
@@ -519,13 +527,18 @@ html[data-theme=mint]{--violet:#34D399;--pink:#BEF264;--lt1:#9BEBC8;--lt2:#DDF7A
     b.classList.add('shake');buzz(15);
     setTimeout(function(){
       b.classList.remove('shake');b.classList.add('open');b.disabled=true;b.textContent='✓';
-      burst(b,90);buzz([20,40,60]);
-      note.textContent=notes[boxes];note.classList.add('card');
-      note.classList.remove('in');void note.offsetWidth;note.classList.add('in');
-      boxes++;set('[data-boxes]',boxes);find('box',b);
-      if(boxes===3)task('boxes');
+      burst(b,90);openedBox(b);
     },still?0:480);
   })});
+  function openedBox(from){
+    buzz([20,40,60,40,120]);
+    note.textContent=notes[boxes];note.classList.add('card');
+    note.classList.remove('in');void note.offsetWidth;note.classList.add('in');
+    boxes++;set('[data-boxes]',boxes);find('box',from);
+    if(boxes===3)task('boxes');
+  }
+  // 3D loot boxes (loot.js) report each opening here
+  addEventListener('noclip:box',function(e){burstAt(e.detail.x,e.detail.y,130);openedBox(note)});
 
   // scratch card: always a winner. The prize is a new colour theme for the whole page.
   (function(){
@@ -605,5 +618,6 @@ html[data-theme=mint]{--violet:#34D399;--pink:#BEF264;--lt1:#9BEBC8;--lt2:#DDF7A
 })();
 </script>
 <script type="module" src="/scene.js"></script>
+<script type="module" src="/loot.js"></script>
 </body>
 </html>
