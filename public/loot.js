@@ -11,8 +11,8 @@ try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: t
 if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
-  camera.position.set(0, 2.9, 6.5); camera.lookAt(0, 0.95, -0.9);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
+  
   scene.add(new THREE.AmbientLight(0xffffff, 1.5));
   const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(2.5, 5, 4); scene.add(sun);
   const rim = new THREE.DirectionalLight(0xffffff, 0.9); rim.position.set(-3, 2, -2); scene.add(rim);
@@ -22,6 +22,7 @@ if (renderer) {
   const mTrim = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0, emissiveIntensity: 0.25 });
   const mGem = new THREE.MeshStandardMaterial({ roughness: 0.1, metalness: 0.2, emissiveIntensity: 1.4 });
   const mIn = new THREE.MeshStandardMaterial({ color: 0x0c0718, emissiveIntensity: 0 });
+  const mUnder = new THREE.MeshStandardMaterial({ color: 0x1a1230, roughness: 0.8 });
   function paint() {
     const c1 = css('--violet'), c2 = css('--pink'), l1 = css('--lt1'), l2 = css('--lt2');
     mBase.color.set(c1); mLid.color.set(c2); mTrim.color.set(l2).lerp(new THREE.Color('#ffffff'), 0.55); mTrim.emissive.set(l2);
@@ -54,10 +55,11 @@ if (renderer) {
     const inside = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.02, 0.82), mIn); inside.position.y = 0.9; body.add(inside);
     const pivot = new THREE.Group(); pivot.position.set(0, 0.9, -0.5); body.add(pivot);
     const lid = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.34, 1.06), mLid); lid.position.set(0, 0.17, 0.5); pivot.add(lid);
-    const lband = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 1.1), mTrim); lband.position.set(0, 0.04, 0.5); pivot.add(lband);
-    for (const x of [-0.48, 0.48]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.36, 1.09), mTrim); s.position.set(x, 0.17, 0.5); pivot.add(s); }
-    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.34, 0.1), mTrim); lock.position.set(0, 0.02, 1.06); pivot.add(lock);
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.11), mGem); gem.position.set(0, 0.02, 1.13); pivot.add(gem);
+    const lband = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 1.1), mTrim); lband.position.set(0, 0.05, 0.5); pivot.add(lband);
+    const under = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.014, 1.1), mUnder); under.position.set(0, -0.004, 0.5); pivot.add(under);
+    for (const x of [-0.48, 0.48]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.33, 1.09), mTrim); s.position.set(x, 0.19, 0.5); pivot.add(s); }
+    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.1), mTrim); lock.position.set(0, 0.19, 1.06); pivot.add(lock);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.11), mGem); gem.position.set(0, 0.19, 1.13); pivot.add(gem);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(1.05, 28), shadowMat); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.005; g.add(sh);
     scene.add(g);
     return { g, body, pivot, gem, sh, p: new THREE.Vector3(), s: 1, phase: 'wait', t: 0 };
@@ -68,7 +70,11 @@ if (renderer) {
   let active = null, opened = 0, last = 0, vis = true, w = 0, h = 0;
   paint();
 
-  function size() { w = cv.clientWidth; h = cv.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  function size() {
+    w = cv.clientWidth; h = cv.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+    const z = 4.7 * Math.max(1, 1.02 / camera.aspect);   // keep all three boxes in frame on narrow screens
+    camera.position.set(0, 2.35, z); camera.lookAt(0, 0.85, -0.9); camera.updateProjectionMatrix();
+  }
   addEventListener('resize', size);
   addEventListener('noclip:theme', () => requestAnimationFrame(paint));
 
@@ -109,13 +115,13 @@ if (renderer) {
         }
         if (b.phase === 'pop') {
           const a = b.t;
-          b.pivot.rotation.x = -2.05 * (1 - Math.exp(-a * 8) * Math.cos(a * 15));
+          b.pivot.rotation.x = -1.95 * (1 - Math.exp(-a * 9) * Math.cos(a * 10));
           ry = 0; y = 0.7 - 0.5 * Math.min(a / 0.9, 1) + 0.06; sc = b.s * 1.16;
-          sy = 1 + 0.3 * Math.exp(-a * 7) * Math.sin(a * 22);
+          sy = 1 + 0.22 * Math.exp(-a * 7) * Math.sin(a * 16);
           const f = Math.exp(-a * 1.5);
-          glowMat.opacity = f; glow.scale.setScalar(3.2 + a * 2.2);
-          beamMat.opacity = 0.7 * Math.exp(-a * 1.3); beam.scale.set(1, Math.min(a * 9, 1), 1);
-          lamp.intensity = 14 * f; mIn.emissiveIntensity = 3 * f + 0.5;
+          glowMat.opacity = 0.75 * f * Math.min(a * 12, 1); glow.scale.setScalar(3.4 + a * 2.2);
+          beamMat.opacity = 0.55 * Math.exp(-a * 1.3) * Math.min(a * 12, 1); beam.scale.set(1, Math.min(a * 9, 1), 1);
+          lamp.intensity = 5 * f; mIn.emissiveIntensity = 1.6 * f + 0.6;
           if (a > 1.7) {
             if (queue.length > 1) { b.phase = 'leave'; b.t = 0; }
             else { b.phase = 'done'; active = null; }
