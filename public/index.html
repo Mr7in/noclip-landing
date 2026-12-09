@@ -162,7 +162,7 @@ p{margin:0;max-width:32rem}
 @keyframes tick{50%{scale:1.04}}
 
 .reveal{background:var(--reveal);color:#fff}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem 1rem;margin:1.4rem 0 1rem}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.1rem 1rem;margin:1.4rem 0 1rem}
 .stats dt{color:#B9AFD6;font-size:.9375rem}
 .stats dd{margin:.25rem 0 0;font:800 clamp(2.6rem,12vw,3.75rem)/1 var(--display);letter-spacing:-.04em;background:var(--grad-lt);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 .stats small{display:block;margin-top:.4rem;color:#B9AFD6;font-size:.875rem}
@@ -180,7 +180,7 @@ p{margin:0;max-width:32rem}
 figure{margin:0}
 .does{list-style:none;padding:0;margin:1.1rem 0 0;display:grid;gap:.8rem}
 .does li{font-size:1.05rem;color:var(--muted)}
-.does strong{display:block;font:800 1.4rem/1.15 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.does strong{display:inline;margin-right:.35rem;font:800 1.4rem/1.15 var(--display);letter-spacing:-.02em;color:var(--ink)}
 .path{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
 .path li{display:grid;grid-template-columns:6.5rem 1fr;gap:.75rem;padding:.8rem 0;border-bottom:1px solid var(--line);font-size:.9875rem}
 .path span:first-child{color:var(--muted)}
@@ -247,7 +247,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
   .widget{padding:1.75rem}
   .btn.wide{width:auto}
   .loot-on .loot{height:min(50vh,30rem)}
-  .stats{grid-template-columns:repeat(4,1fr);gap:1.5rem;margin:2.5rem 0 1.5rem}
+  .stats{grid-template-columns:repeat(3,1fr);gap:1.5rem;margin:2.5rem 0 1.5rem}
   .about{grid-template-columns:22rem 1fr;gap:4rem;align-items:center}
   .me{width:100%}
   .path li{grid-template-columns:9rem 12rem 1fr;gap:1rem;padding:1rem 0}
@@ -292,8 +292,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
 <main>
 <section class="wrap hero slide" data-streak>
   <h1>This page is trying to keep you here<span class="gt">.</span></h1>
-  <p class="lede">Four retention mechanics are running on you right now. Find all four.</p>
-  <p class="who muted">Martin Lond, product lead for retention and gamification.</p>
+  <p class="lede">Four tricks are running on you. Find them.</p>
   <a class="btn go" href="#m1">Start</a>
 </section>
 
@@ -301,7 +300,6 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
   <div class="wrap">
     <div>
       <h2>You started at 20%.</h2>
-      <p>You hadn't done anything yet.</p>
     </div>
     <div class="play">
       <div class="widget">
@@ -321,7 +319,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
   <div class="wrap">
     <div>
       <h2>Three loot boxes.</h2>
-      <p>Tap to open. You can't see what's inside.</p>
+      <p>Tap to open.</p>
     </div>
     <div class="play">
       <div class="widget">
@@ -345,14 +343,13 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
   <div class="wrap">
     <div>
       <h2>Scratch and win.</h2>
-      <p>Match three colours for a prize.</p>
     </div>
     <div class="play">
       <div class="widget">
         <div class="scratch" data-sc><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><canvas aria-label="Scratch card"></canvas></div>
-        <p class="hint" data-sh>Scratch with your finger or mouse.</p>
+        <p class="hint" data-sh>Scratch it.</p>
         <button class="btn wide" data-claim hidden>Apply it now</button>
-        <div class="prize" data-prize hidden><span data-pt></span><small>Everyone wins this card, by the way. <button class="lnk" data-back>Switch back</button></small></div>
+        <div class="prize" data-prize hidden><span data-pt></span><small>Everyone wins. <button class="lnk" data-back>Switch back</button></small></div>
       </div>
     </div>
   </div>
@@ -362,7 +359,6 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
   <div class="wrap">
     <div>
       <h2>You're on a streak.</h2>
-      <p>Four tasks in a row. Nobody told you to.</p>
     </div>
     <div class="play">
       <div class="widget">
@@ -378,7 +374,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
       </div>
       <div class="exp" id="exp-streak">
         <div class="n">3/4</div>
-        <div><strong>The streak</strong><span>You did four things in a row because a counter asked.</span></div>
+        <div><strong>The streak</strong><span>You did four tasks because a counter asked.</span></div>
       </div>
     </div>
   </div>
@@ -389,13 +385,12 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
     <h2>Here's what it did to you.</h2>
     <div class="lockable">
     <dl class="stats">
-      <div><dt>Time on this page</dt><dd data-time>0:00</dd><small>55% of visits end before 0:15</small></div>
-      <div><dt>Scrolled</dt><dd><span data-scroll>0</span>%</dd><small>Typical page: <span data-bscroll>50</span>%</small></div>
-      <div><dt>Boxes opened</dt><dd data-boxes>0</dd></div>
-      <div><dt>Mechanics found</dt><dd><span data-found>0</span>/4</dd></div>
+      <div><dt>Time here</dt><dd data-time>0:00</dd><small>Most leave by 0:15</small></div>
+      <div><dt>Scrolled</dt><dd><span data-scroll>0</span>%</dd><small>Typical: <span data-bscroll>50</span>%</small></div>
+      <div><dt>Found</dt><dd><span data-found>0</span>/4</dd></div>
     </dl>
     <p class="verdict" data-verdict aria-live="polite"></p>
-    <p class="src">Sources: <a href="https://time.com/12933/what-you-think-you-know-about-the-web-is-wrong/">Chartbeat</a>, <a href="https://contentsquare.com/guides/digital-experience-benchmark/engagement/">Contentsquare</a>. Counted in your browser, sent nowhere.</p>
+    <p class="src">Sources: <a href="https://time.com/12933/what-you-think-you-know-about-the-web-is-wrong/">Chartbeat</a>, <a href="https://contentsquare.com/guides/digital-experience-benchmark/engagement/">Contentsquare</a>.</p>
     <button class="btn wide" data-find="gap" data-last>Find the last one</button>
     </div>
     <div class="exp" id="exp-gap">
@@ -406,7 +401,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
 </section>
 
 <section class="slide">
-  <div class="wrap"><p class="stance">Every one of these was a design decision. I make them for product teams, then measure if they worked.</p></div>
+  <div class="wrap"><p class="stance">I design these for product teams. Then I measure if they worked.</p></div>
 </section>
 
 <section class="slide">
@@ -416,11 +411,11 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
     <figcaption><a href="https://www.linkedin.com/in/martinlond/">Martin Lond on LinkedIn</a></figcaption>
   </figure>
   <div>
-    <h2>What I do for product teams.</h2>
+    <h2>What I do.</h2>
     <ul class="does">
-      <li><strong>Retention loops</strong>Streaks, rewards and progress that bring people back.</li>
-      <li><strong>Onboarding</strong>A first session people actually finish.</li>
-      <li><strong>Analytics</strong>Numbers product and finance both trust.</li>
+      <li><strong>Retention loops</strong>that bring people back</li>
+      <li><strong>Onboarding</strong>people finish</li>
+      <li><strong>Analytics</strong>everyone trusts</li>
     </ul>
   </div>
 </div>
@@ -429,15 +424,15 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
 <section class="slide">
 <div class="wrap">
   <ol class="path">
-    <li><span>2014 to 2018</span><b>Kaubamaja</b><span>E-commerce development and management</span></li>
+    <li><span>2014 to 2018</span><b>Kaubamaja</b><span>E-commerce</span></li>
     <li><span>2018 to 2022</span><b>Finestmedia</b><span>Head of Commerce</span></li>
-    <li><span>2020 to 2025</span><b>Scorestars</b><span>Co-founder and CPO, fantasy sports for European basketball</span></li>
-    <li><span>2025 to now</span><b>noclip</b><span>Retention and gamification product lead</span></li>
+    <li><span>2020 to 2025</span><b>Scorestars</b><span>Co-founder, CPO</span></li>
+    <li><span>2025 to now</span><b>noclip</b><span>Retention product lead</span></li>
   </ol>
 <div class="cta">
   <h2>Let's look at your product.</h2>
-  <p class="lede">Thirty minutes. I'll tell you where it leaks.</p>
-  <a class="btn wide" href="https://calendar.app.google/ihQAhwM84C95bbco7">Book a 30-minute call</a>
+  <p class="lede">30 minutes. I'll show you where it leaks.</p>
+  <a class="btn wide" href="https://calendar.app.google/ihQAhwM84C95bbco7">Book a call</a>
 </div>
 <footer>
   <span>Noclip OÜ, reg. 17342561, Tallinn</span>
@@ -545,7 +540,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
   setInterval(function(){
     if(document.hidden)return;
     secs++;set('[data-time]',Math.floor(secs/60)+':'+('0'+secs%60).slice(-2));
-    if(secs>BENCH_TIME)set('[data-verdict]',"You've stayed "+(secs/BENCH_TIME).toFixed(1)+'x past the point where most visitors leave.');
+    if(secs>BENCH_TIME)set('[data-verdict]',(secs/BENCH_TIME).toFixed(1)+'x longer than most visitors.');
   },1000);
 
   addEventListener('scroll',function(){
@@ -612,7 +607,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
       });
       if(!won&&win.every(function(i){return open[i]})){
         won=true;cv.classList.add('gone');win.forEach(function(i){cells[i].classList.add('win')});
-        hint.textContent='Three of a kind. You won the '+THEMES[prizeKey][0]+' theme.';claim.hidden=false;
+        hint.textContent='You won the '+THEMES[prizeKey][0]+' theme.';claim.hidden=false;
         burst(card,120);buzz([30,60,120]);kick();
       }
     }
