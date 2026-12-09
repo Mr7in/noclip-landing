@@ -279,6 +279,10 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
 }
 </style>
 <script>document.documentElement.className='js'</script>
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init('phc_xZwv5Nw2TSBvjMPpSxTRkwqCK5NWA3b6ct6e3Zad7PLt',{api_host:'https://eu.i.posthog.com',defaults:'2025-05-24',cookieless_mode:'always',autocapture:false,disable_session_recording:true,disable_surveys:true});
+</script>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -465,6 +469,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
   var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var BENCH_TIME=15,BENCH_SCROLL=innerWidth<=760?45:50; // Chartbeat: 55% of visits last under 15 s. Contentsquare: scroll rate
   set('[data-bscroll]',BENCH_SCROLL);
+  function ph(e,p,o){try{window.posthog&&posthog.capture(e,p,o)}catch(_){}}
   function buzz(p){if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
   function css(n){return getComputedStyle(root).getPropertyValue(n).trim()}
 
@@ -495,6 +500,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
   var toast=document.getElementById('toast'),reward=document.querySelector('[data-reward]');
   function task(id){
     if(tasks[id])return;tasks[id]=1;nTasks++;
+    ph(id==='start'?'demo_started':'task_done',{task:id,tasks_done:nTasks});
     set('[data-tasks]',nTasks);
     $('[data-task="'+id+'"]').forEach(function(e){e.classList.add('done')});
     toast.textContent='Daily tasks '+nTasks+'/4 done';toast.classList.remove('in');void toast.offsetWidth;toast.classList.add('in');
@@ -504,13 +510,14 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
   reward.addEventListener('click',function(){
     if(claimed||nTasks<4)return;claimed=true;reward.hidden=true;
     document.querySelector('[data-wow]').hidden=false;
-    fireworks();kick();find('streak',reward);
+    ph('reward_claimed');fireworks();kick();find('streak',reward);
   });
   document.querySelector('.go').addEventListener('click',function(){task('start')});
 
   function find(id,from){
     if(found[id])return;
     found[id]=1;nFound++;
+    ph('mechanic_found',{mechanic:id,found:nFound,secs:secs});if(nFound===4)ph('all_found',{secs:secs});
     var e=document.getElementById('exp-'+id);
     e.hidden=false;e.classList.add('show');
     var pct=20+nFound*20;
@@ -572,7 +579,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
     buzz([20,40,60,40,120]);
     note.textContent=notes[boxes];note.classList.add('card');
     note.classList.remove('in');void note.offsetWidth;note.classList.add('in');
-    boxes++;set('[data-boxes]',boxes);find('box',from);
+    boxes++;ph('box_opened',{n:boxes});set('[data-boxes]',boxes);find('box',from);
     if(boxes===3)task('boxes');
   }
   // 3D loot boxes (loot.js) report each opening here
@@ -608,7 +615,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
       if(!won&&win.every(function(i){return open[i]})){
         won=true;cv.classList.add('gone');win.forEach(function(i){cells[i].classList.add('win')});
         hint.textContent='You won the '+THEMES[prizeKey][0]+' theme.';claim.hidden=false;
-        burst(card,120);buzz([30,60,120]);kick();
+        burst(card,120);buzz([30,60,120]);kick();ph('scratch_won',{theme:prizeKey});
       }
     }
     var lx=null,ly=null;
@@ -636,7 +643,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
       claim.hidden=true;hint.hidden=true;prize.hidden=false;
       document.querySelector('[data-pt]').textContent=THEMES[prizeKey][0]+' theme applied';
       setTimeout(function(){burstAt(innerWidth/2,innerHeight/2,170);burst(prize,90);kick()},350);
-      buzz([30,60,30,60,160]);task('scratch');
+      buzz([30,60,30,60,160]);ph('theme_applied',{theme:prizeKey});task('scratch');
     });
     back.addEventListener('click',function(){
       var on=!!root.dataset.theme;applyTheme(on?null:prizeKey,back);
@@ -652,6 +659,14 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
     var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();task('start')}},{threshold:.3});
     io.observe(document.getElementById('m1'));
   }
+  // funnel end: CTA seen and Book a call clicked
+  if('IntersectionObserver' in window){
+    var co=new IntersectionObserver(function(es){if(es[0].isIntersecting){co.disconnect();ph('cta_viewed',{secs:secs,found:nFound})}},{threshold:.5});
+    co.observe(document.querySelector('.cta'));
+  }
+  $('a[href*="calendar.app.google"]').forEach(function(a){a.addEventListener('click',function(){
+    ph('book_call_clicked',{location:a.closest('.top')?'header':'cta',secs:secs,found:nFound,tasks_done:nTasks,scroll:maxScroll},{transport:'sendBeacon'});
+  })});
   lastLabel();
 })();
 </script>
