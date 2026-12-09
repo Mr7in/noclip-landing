@@ -1,5 +1,6 @@
-// Three stacked loot boxes. Tap the front one: it spins, the lid flies open, light and particles pour out,
-// and the page shows the note that was inside. Falls back to the plain buttons if WebGL is unavailable.
+// Three stacked loot boxes. Tap the front one: it spins, the lid bursts open, a soft light shaft rises,
+// and a reward card carrying the note flies out, turns to face you, then drops into the slot below.
+// Falls back to the plain buttons if WebGL is unavailable.
 import * as THREE from './three.module.min.js';
 
 const cv = document.getElementById('loot');
@@ -12,81 +13,122 @@ if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
-  
   scene.add(new THREE.AmbientLight(0xffffff, 1.5));
   const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(2.5, 5, 4); scene.add(sun);
   const rim = new THREE.DirectionalLight(0xffffff, 0.9); rim.position.set(-3, 2, -2); scene.add(rim);
 
   const mBase = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.15 });
   const mLid = new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.15 });
+  const mUnder = new THREE.MeshStandardMaterial({ roughness: 0.6 });
   const mTrim = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0, emissiveIntensity: 0.25 });
   const mGem = new THREE.MeshStandardMaterial({ roughness: 0.1, metalness: 0.2, emissiveIntensity: 1.4 });
-  const mIn = new THREE.MeshStandardMaterial({ color: 0x0c0718, emissiveIntensity: 0 });
-  const mUnder = new THREE.MeshStandardMaterial({ color: 0x1a1230, roughness: 0.8 });
-  function paint() {
-    const c1 = css('--violet'), c2 = css('--pink'), l1 = css('--lt1'), l2 = css('--lt2');
-    mBase.color.set(c1); mLid.color.set(c2); mTrim.color.set(l2).lerp(new THREE.Color('#ffffff'), 0.55); mTrim.emissive.set(l2);
-    mGem.color.set(l2); mGem.emissive.set(l2); mIn.emissive.set(l2);
-    beamMat.color.set(l2); glowMat.color.set(l2); pm.color.set(l2);
-  }
+  const mIn = new THREE.MeshStandardMaterial({ color: 0x0c0718, emissiveIntensity: 0.6 });
 
-  // glow sprite + light beam + particles, shared by whichever box is opening
-  const gc = document.createElement('canvas'); gc.width = gc.height = 128;
-  const g2 = gc.getContext('2d'), rg = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
-  rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.35, 'rgba(255,255,255,.5)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
-  g2.fillStyle = rg; g2.fillRect(0, 0, 128, 128);
-  const glowMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, opacity: 0, depthWrite: false });
+  // soft textures: round glow, and a light shaft that fades to the sides and upwards
+  function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+  const glowTex = tex(128, 128, (g, w) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+  const shaftTex = tex(128, 256, (g, w, h) => {
+    const x = g.createLinearGradient(0, 0, w, 0); x.addColorStop(0, 'rgba(255,255,255,0)'); x.addColorStop(.5, 'rgba(255,255,255,1)'); x.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = x; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'destination-in';
+    const y = g.createLinearGradient(0, 0, 0, h); y.addColorStop(0, 'rgba(0,0,0,0)'); y.addColorStop(.75, 'rgba(0,0,0,.85)'); y.addColorStop(1, 'rgba(0,0,0,1)');
+    g.fillStyle = y; g.fillRect(0, 0, w, h);
+  });
+
+  const glowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity: 0, depthWrite: false });
   const glow = new THREE.Sprite(glowMat); scene.add(glow);
-  const beamMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 0.42, 3.2, 28, 1, true), beamMat); scene.add(beam);
+  const shaftGeo = new THREE.PlaneGeometry(1.9, 3.4); shaftGeo.translate(0, 1.7, 0);
+  const shaftMat = new THREE.MeshBasicMaterial({ map: shaftTex, transparent: true, opacity: 0, depthWrite: false });
+  const shaft = new THREE.Mesh(shaftGeo, shaftMat); scene.add(shaft);
   const lamp = new THREE.PointLight(0xffffff, 0, 8); scene.add(lamp);
-  const PN = 320, ppos = new Float32Array(PN * 3), pvel = new Float32Array(PN * 3);
+
+  const PN = 260, ppos = new Float32Array(PN * 3), pvel = new Float32Array(PN * 3);
   const pgeo = new THREE.BufferGeometry(); pgeo.setAttribute('position', new THREE.BufferAttribute(ppos, 3));
-  const pm = new THREE.PointsMaterial({ size: 0.11, transparent: true, opacity: 0, depthWrite: false });
+  const pm = new THREE.PointsMaterial({ map: glowTex, size: 0.2, transparent: true, opacity: 0, depthWrite: false });
   const sparks = new THREE.Points(pgeo, pm); sparks.frustumCulled = false; scene.add(sparks);
   const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false });
 
+  // the reward card that comes out of the box, drawn with the note text
+  const CW = 720, CH = 420, cardCanvas = document.createElement('canvas'); cardCanvas.width = CW; cardCanvas.height = CH;
+  const cg = cardCanvas.getContext('2d'), cardTex = new THREE.CanvasTexture(cardCanvas); cardTex.colorSpace = THREE.SRGBColorSpace;
+  cardTex.anisotropy = 4;
+  const cardMat = new THREE.MeshBasicMaterial({ map: cardTex, transparent: true, depthTest: false, depthWrite: false, opacity: 1 });
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5 * CH / CW), cardMat);
+  card.renderOrder = 10; card.visible = false; scene.add(card);
+  function drawCard(text) {
+    const c1 = css('--violet'), c2 = css('--pink'), r = 44;
+    cg.clearRect(0, 0, CW, CH);
+    cg.save(); cg.beginPath(); cg.roundRect(8, 8, CW - 16, CH - 16, r); cg.clip();
+    const gr = cg.createLinearGradient(0, 0, CW, CH); gr.addColorStop(0, c1); gr.addColorStop(1, c2); cg.fillStyle = gr; cg.fillRect(0, 0, CW, CH);
+    const sh = cg.createLinearGradient(0, 0, 0, CH); sh.addColorStop(0, 'rgba(255,255,255,.28)'); sh.addColorStop(.45, 'rgba(255,255,255,0)'); cg.fillStyle = sh; cg.fillRect(0, 0, CW, CH);
+    cg.restore();
+    cg.lineWidth = 6; cg.strokeStyle = 'rgba(255,255,255,.55)'; cg.beginPath(); cg.roundRect(11, 11, CW - 22, CH - 22, r - 3); cg.stroke();
+    cg.fillStyle = 'rgba(255,255,255,.85)'; cg.font = '600 30px "Instrument Sans",sans-serif'; cg.textBaseline = 'top';
+    cg.fillText('From the box', 52, 44);
+    let size = 58, lines;
+    const wrap = s => { const out = []; let line = ''; for (const w of text.split(' ')) { const t = line ? line + ' ' + w : w; if (cg.measureText(t).width > CW - 104 && line) { out.push(line); line = w; } else line = t; } out.push(line); return out; };
+    do { cg.font = '800 ' + size + 'px "Bricolage Grotesque",sans-serif'; lines = wrap(text); size -= 4; } while (lines.length * size * 1.12 > CH - 150 && size > 30);
+    size += 4; const lh = size * 1.1, top = 100 + (CH - 150 - lines.length * lh) / 2;
+    cg.fillStyle = '#fff'; lines.forEach((l, i) => cg.fillText(l, 52, top + i * lh));
+    cardTex.needsUpdate = true;
+  }
+
+  function paint() {
+    const c1 = css('--violet'), c2 = css('--pink'), l2 = css('--lt2');
+    mBase.color.set(c1); mLid.color.set(c2); mUnder.color.set(c2).multiplyScalar(0.45);
+    mTrim.color.set(l2).lerp(new THREE.Color('#ffffff'), 0.55); mTrim.emissive.set(l2);
+    mGem.color.set(l2); mGem.emissive.set(l2); mIn.emissive.set(l2);
+    shaftMat.color.set(l2); glowMat.color.set(l2); pm.color.set(l2); lamp.color.set(l2);
+  }
+
   function makeBox() {
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-    const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 1.0), mBase); base.position.y = 0.45; body.add(base);
-    const band = new THREE.Mesh(new THREE.BoxGeometry(1.47, 0.1, 1.07), mTrim); band.position.y = 0.83; body.add(band);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(1.47, 0.08, 1.07), mTrim); foot.position.y = 0.04; body.add(foot);
-    for (const x of [-0.48, 0.48]) { const strap = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.92, 1.05), mTrim); strap.position.set(x, 0.45, 0); body.add(strap); }
-    const inside = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.02, 0.82), mIn); inside.position.y = 0.9; body.add(inside);
+    const add = (geo, m, x, y, z, parent) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
+    add(new THREE.BoxGeometry(1.4, 0.9, 1.0), mBase, 0, 0.45, 0, body);
+    add(new THREE.BoxGeometry(1.47, 0.1, 1.07), mTrim, 0, 0.83, 0, body);
+    add(new THREE.BoxGeometry(1.47, 0.08, 1.07), mTrim, 0, 0.04, 0, body);
+    for (const x of [-0.48, 0.48]) add(new THREE.BoxGeometry(0.14, 0.92, 1.05), mTrim, x, 0.45, 0, body);
+    add(new THREE.BoxGeometry(1.22, 0.02, 0.82), mIn, 0, 0.9, 0, body);
     const pivot = new THREE.Group(); pivot.position.set(0, 0.9, -0.5); body.add(pivot);
-    const lid = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.34, 1.06), mLid); lid.position.set(0, 0.17, 0.5); pivot.add(lid);
-    const lband = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 1.1), mTrim); lband.position.set(0, 0.05, 0.5); pivot.add(lband);
-    const under = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.014, 1.1), mUnder); under.position.set(0, -0.004, 0.5); pivot.add(under);
-    for (const x of [-0.48, 0.48]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.33, 1.09), mTrim); s.position.set(x, 0.19, 0.5); pivot.add(s); }
-    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.1), mTrim); lock.position.set(0, 0.19, 1.06); pivot.add(lock);
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.11), mGem); gem.position.set(0, 0.19, 1.13); pivot.add(gem);
+    add(new THREE.BoxGeometry(1.5, 0.014, 1.1), mUnder, 0, -0.004, 0.5, pivot);
+    add(new THREE.BoxGeometry(1.46, 0.34, 1.06), mLid, 0, 0.17, 0.5, pivot);
+    add(new THREE.BoxGeometry(1.5, 0.08, 1.1), mTrim, 0, 0.05, 0.5, pivot);
+    for (const x of [-0.48, 0.48]) add(new THREE.BoxGeometry(0.14, 0.33, 1.09), mTrim, x, 0.19, 0.5, pivot);
+    add(new THREE.BoxGeometry(0.3, 0.3, 0.1), mTrim, 0, 0.19, 1.06, pivot);
+    const gem = add(new THREE.OctahedronGeometry(0.11), mGem, 0, 0.19, 1.13, pivot);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(1.05, 28), shadowMat); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.005; g.add(sh);
     scene.add(g);
-    return { g, body, pivot, gem, sh, p: new THREE.Vector3(), s: 1, phase: 'wait', t: 0 };
+    return { g, body, pivot, gem, sh, p: new THREE.Vector3(), s: 1, phase: 'wait', t: 0, sent: false };
   }
   const SLOTS = [[0, 0, 0, 1], [1.15, 0, -1.5, 0.84], [-1.15, 0, -2.6, 0.72]];
   const queue = [makeBox(), makeBox(), makeBox()];
   queue.forEach((b, i) => { b.p.set(SLOTS[i][0], 0, SLOTS[i][2]); b.s = SLOTS[i][3]; });
-  let active = null, opened = 0, last = 0, vis = true, w = 0, h = 0;
+  let active = null, last = 0, vis = true, w = 0, h = 0;
   paint();
 
   function size() {
     w = cv.clientWidth; h = cv.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-    const z = 4.7 * Math.max(1, 1.02 / camera.aspect);   // keep all three boxes in frame on narrow screens
-    camera.position.set(0, 2.35, z); camera.lookAt(0, 0.85, -0.9); camera.updateProjectionMatrix();
+    const z = 4.9 * Math.max(1, 1.05 / camera.aspect);   // keep the boxes and the card in frame on narrow screens
+    camera.position.set(0, 2.2, z); camera.lookAt(0, 1.15, -0.9); camera.updateProjectionMatrix();
   }
   addEventListener('resize', size);
   addEventListener('noclip:theme', () => requestAnimationFrame(paint));
 
   function fire(b) {
     for (let i = 0; i < PN; i++) {
-      const a = Math.random() * Math.PI * 2, r = Math.random() * 1.7, up = 3.2 + Math.random() * 5;
-      ppos[i * 3] = b.g.position.x + (Math.random() - 0.5) * 0.9; ppos[i * 3 + 1] = b.g.position.y + 0.95; ppos[i * 3 + 2] = b.g.position.z + (Math.random() - 0.5) * 0.5;
+      const a = Math.random() * Math.PI * 2, r = 0.6 + Math.random() * 1.6, up = 2.5 + Math.random() * 4.5;
+      ppos[i * 3] = b.g.position.x + (Math.random() - 0.5) * 0.9; ppos[i * 3 + 1] = 1.2; ppos[i * 3 + 2] = b.g.position.z + (Math.random() - 0.5) * 0.5;
       pvel[i * 3] = Math.cos(a) * r; pvel[i * 3 + 1] = up; pvel[i * 3 + 2] = Math.sin(a) * r * 0.6;
     }
-    pm.opacity = 1; opened++;
-    const v = new THREE.Vector3(b.g.position.x, b.g.position.y + 1.5, b.g.position.z).project(camera), rc = cv.getBoundingClientRect();
-    dispatchEvent(new CustomEvent('noclip:box', { detail: { x: rc.left + (v.x * 0.5 + 0.5) * rc.width, y: rc.top + (-v.y * 0.5 + 0.5) * rc.height, n: opened } }));
+    pm.opacity = 1;
+    drawCard((window.noclipPeek && window.noclipPeek()) || 'A login is not activity.');
+    card.visible = true; cardMat.opacity = 1; b.sent = false;
+    if (navigator.vibrate) try { navigator.vibrate([20, 40, 60]); } catch (e) {}
+  }
+  function deliver(b) {
+    if (b.sent) return; b.sent = true;
+    const v = card.position.clone().project(camera), rc = cv.getBoundingClientRect();
+    dispatchEvent(new CustomEvent('noclip:box', { detail: { x: rc.left + (v.x * 0.5 + 0.5) * rc.width, y: rc.top + (-v.y * 0.5 + 0.5) * rc.height } }));
   }
   function tap() {
     if (active || !queue.length) return;
@@ -96,6 +138,7 @@ if (renderer) {
   cv.addEventListener('click', tap);
   cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
 
+  const outBack = q => { const c = 1.9; return 1 + (c + 1) * Math.pow(q - 1, 3) + c * Math.pow(q - 1, 2); };
   function frame(ms) {
     if (!vis) return;
     const t = ms / 1000, dt = Math.min(t - last, 0.05); last = t;
@@ -118,11 +161,23 @@ if (renderer) {
           b.pivot.rotation.x = -1.95 * (1 - Math.exp(-a * 9) * Math.cos(a * 10));
           ry = 0; y = 0.7 - 0.5 * Math.min(a / 0.9, 1) + 0.06; sc = b.s * 1.16;
           sy = 1 + 0.22 * Math.exp(-a * 7) * Math.sin(a * 16);
-          const f = Math.exp(-a * 1.5);
-          glowMat.opacity = 0.75 * f * Math.min(a * 12, 1); glow.scale.setScalar(3.4 + a * 2.2);
-          beamMat.opacity = 0.55 * Math.exp(-a * 1.3) * Math.min(a * 12, 1); beam.scale.set(1, Math.min(a * 9, 1), 1);
+          const f = Math.exp(-a * 1.1), fadeIn = Math.min(a * 6, 1);
+          glowMat.opacity = 0.6 * f * fadeIn; glow.scale.setScalar(2.6 + a * 1.4);
+          shaftMat.opacity = 0.65 * f * fadeIn; shaft.scale.set(1, Math.min(a * 5, 1), 1);
           lamp.intensity = 5 * f; mIn.emissiveIntensity = 1.6 * f + 0.6;
-          if (a > 1.7) {
+
+          // reward card: rises out of the box spinning, settles facing the viewer, then drops into the slot
+          const mouth = y + 0.9 * sc, c = Math.max(a - 0.08, 0), q = Math.min(c / 0.75, 1);
+          let cy = mouth + 0.12 + 0.85 * outBack(q) + Math.sin(t * 2.2) * 0.04 * q, cs = 0.2 + 0.8 * Math.min(q * 1.3, 1), spin = (1 - q) * Math.PI * 3;
+          if (a > 2.7) {
+            deliver(b);
+            const d = Math.min((a - 2.7) / 0.4, 1), e = d * d;
+            cy -= 1.6 * e; cs *= 1 - 0.55 * e; cardMat.opacity = 1 - e;
+          }
+          card.position.set(b.p.x, cy, b.p.z + 0.55);
+          card.quaternion.copy(camera.quaternion); card.rotateY(spin); card.scale.setScalar(cs);
+          if (a > 3.15) {
+            card.visible = false;
             if (queue.length > 1) { b.phase = 'leave'; b.t = 0; }
             else { b.phase = 'done'; active = null; }
           }
@@ -130,17 +185,23 @@ if (renderer) {
         if (b.phase === 'leave') {
           const q = Math.min(b.t / 0.45, 1);
           sc = b.s * 1.16 * (1 - q * q); y = 0.26 + q * 1.2; ry = q * 3;
-          if (q >= 1) { scene.remove(b.g); queue.shift(); active = null; glowMat.opacity = beamMat.opacity = 0; lamp.intensity = 0; return; }
+          glowMat.opacity *= 0.85; shaftMat.opacity *= 0.85; lamp.intensity *= 0.85;
+          if (q >= 1) { scene.remove(b.g); queue.shift(); active = null; glowMat.opacity = shaftMat.opacity = 0; lamp.intensity = 0; return; }
         }
-        glow.position.set(b.p.x, y + 1.15, b.p.z + 0.2); beam.position.set(b.p.x, y + 0.9 + 1.6 * beam.scale.y, b.p.z); lamp.position.set(b.p.x, y + 1.3, b.p.z + 0.4);
-      } else if (b.phase === 'done') { ry = Math.sin(t * 0.6) * 0.25; y = 0.08; sc = b.s * 1.1; }
+        glow.position.set(b.p.x, y + 1.1, b.p.z + 0.1);
+        shaft.position.set(b.p.x, y + 0.86, b.p.z); shaft.quaternion.copy(camera.quaternion);
+        lamp.position.set(b.p.x, y + 1.3, b.p.z + 0.4);
+      } else if (b.phase === 'done') {
+        ry = Math.sin(t * 0.6) * 0.25; y = 0.08; sc = b.s * 1.1;
+        glowMat.opacity *= 0.97; shaftMat.opacity *= 0.97; lamp.intensity *= 0.97;
+      }
       b.g.position.set(b.p.x + sx, 0, b.p.z); b.body.position.y = y; b.body.rotation.y = ry;
       b.body.scale.set(sc, sc * sy, sc); b.sh.scale.setScalar(sc * (1 - y * 0.35));
       b.gem.rotation.y = t * 2;
     });
     if (pm.opacity > 0.01) {
-      for (let i = 0; i < PN * 3; i += 3) { ppos[i] += pvel[i] * dt; ppos[i + 1] += pvel[i + 1] * dt; ppos[i + 2] += pvel[i + 2] * dt; pvel[i + 1] -= 7.5 * dt; }
-      pgeo.attributes.position.needsUpdate = true; pm.opacity *= Math.exp(-dt * 1.4);
+      for (let i = 0; i < PN * 3; i += 3) { ppos[i] += pvel[i] * dt; ppos[i + 1] += pvel[i + 1] * dt; ppos[i + 2] += pvel[i + 2] * dt; pvel[i + 1] -= 6 * dt; }
+      pgeo.attributes.position.needsUpdate = true; pm.opacity *= Math.exp(-dt * 1.2);
     } else pm.opacity = 0;
     renderer.render(scene, camera);
   }

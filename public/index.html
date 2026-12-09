@@ -554,6 +554,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
     'A step nobody skips is essential or mandatory. Check which.'
   ].sort(function(){return Math.random()-.5});
   var note=document.querySelector('[data-note]');
+  window.noclipPeek=function(){return notes[boxes%notes.length]};
   $('.box').forEach(function(b){b.addEventListener('click',function(){
     if(b.disabled||b.classList.contains('shake'))return;
     b.classList.add('shake');buzz(15);
@@ -570,7 +571,7 @@ html[data-theme=mint]{--cta:#7C3AED;--oncta:#fff;--gc:124,58,237}
     if(boxes===3)task('boxes');
   }
   // 3D loot boxes (loot.js) report each opening here
-  addEventListener('noclip:box',function(e){burstAt(e.detail.x,e.detail.y,130);openedBox(note)});
+  addEventListener('noclip:box',function(e){burst(note,110);openedBox(note)});
 
   // scratch card: always a winner. The prize is a new colour theme for the whole page.
   (function(){
